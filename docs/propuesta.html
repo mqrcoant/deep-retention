@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Retention · Propuesta</title>
+<style>
+:root{
+  --bg:#f6f6f3; --card:#ffffff; --ink:#1c1e22; --muted:#5b616c; --line:#e1e3e8; --soft:#f0f1f4;
+  --accent:#2f5bd3; --accent-soft:#e7edfc; --ok:#1f8a5b; --ok-soft:#e2f3ea; --warn:#b4570c; --warn-soft:#fcefe1;
+  --bad:#b8323a; --bad-soft:#fbe6e7; --vio:#7a4fc4; --vio-soft:#efe8fb;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14161a; --card:#1c1f25; --ink:#e8e9ed; --muted:#a0a6b2; --line:#2f333b; --soft:#23272e;
+    --accent:#8aa8ff; --accent-soft:#222b44; --ok:#5fcf9a; --ok-soft:#1b3127; --warn:#f0a86a; --warn-soft:#38291b;
+    --bad:#f08a90; --bad-soft:#3a1f22; --vio:#bda0f2; --vio-soft:#2b2340;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:32px 16px 60px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.015em}
+h2{font-size:22px;margin:48px 0 6px;letter-spacing:-.01em;scroll-margin-top:12px}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:16.5px;margin:22px 0 6px}
+p{margin:8px 0}
+.sub{color:var(--muted);margin:0 0 18px}
+.lead{color:var(--muted);margin:0 0 14px}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+code{background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:8px;margin:14px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;font-size:13px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tw table{border-radius:0}
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tA{background:var(--ok-soft);color:var(--ok)} .tB{background:var(--accent-soft);color:var(--accent)}
+.tC{background:var(--bad-soft);color:var(--bad)} .tD{background:var(--soft);color:var(--muted)} .tV{background:var(--warn-soft);color:var(--warn)}
+/* índice */
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:20px 0}
+nav.toc ol{columns:2;column-gap:28px;margin:0;padding-left:20px}
+@media (max-width:640px){nav.toc ol{columns:1}}
+nav.toc a{color:var(--ink);text-decoration:none} nav.toc a:hover{color:var(--accent)}
+/* hero */
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.hero .card b{display:block;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.hero .card span{font-size:16px;font-weight:600}
+/* svg */
+svg.diagram{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px}
+svg .t{fill:var(--ink);font-size:13px} svg .b{font-weight:700} svg .tm{fill:var(--muted);font-size:12px}
+svg .ts{fill:var(--muted);font-size:11px}
+svg .bx{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .bx-a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .bx-ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+svg .bx-bad{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+svg .bx-warn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg .bx-vio{fill:var(--vio-soft);stroke:var(--vio);stroke-width:1.5}
+svg .arrow{stroke:var(--muted);stroke-width:1.6;fill:none}
+svg .arrow-a{stroke:var(--accent);stroke-width:2;fill:none}
+svg .dash{stroke:var(--muted);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+svg .ah{fill:var(--muted)} svg .ah-a{fill:var(--accent)}
+svg .edge{stroke:var(--muted);stroke-opacity:.18;stroke-width:1}
+svg .n-in{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .n-h{fill:var(--accent);stroke:var(--accent)}
+svg .n-out{fill:var(--ok);stroke:var(--ok)}
+svg .grid-l{stroke:var(--line);stroke-width:1}
+svg .c-raw{stroke:var(--bad);stroke-width:2.5;fill:none}
+svg .c-cal{stroke:var(--ok);stroke-width:2.5;fill:none}
+.cap{color:var(--muted);font-size:13px;margin:6px 2px 0}
+/* fórmula */
+.formula{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;text-align:center;font-size:17px;line-height:1.9}
+.formula .v{display:inline-block;padding:2px 10px;border-radius:7px;margin:2px}
+.v1{background:var(--accent-soft);color:var(--accent)} .v2{background:var(--vio-soft);color:var(--vio)}
+.v3{background:var(--ok-soft);color:var(--ok)} .v4{background:var(--bad-soft);color:var(--bad)}
+.formula small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:6px}
+/* wireframes */
+.wf{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wf .bar{background:var(--soft);padding:7px 12px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line)}
+.wf .bar i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
+.wf .body{padding:14px;display:grid;gap:10px}
+.wf .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.wf .tabs span{font-size:12px;padding:3px 9px;border-radius:6px;background:var(--soft);color:var(--muted)}
+.wf .tabs span.on{background:var(--accent);color:#fff}
+.wf .inp{border:1px dashed var(--line);border-radius:7px;padding:7px 10px;font-size:13px;color:var(--muted)}
+.wf .row{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.wf .kpi{background:var(--soft);border-radius:8px;padding:8px 10px}
+.wf .kpi b{display:block;font-size:17px} .wf .kpi span{font-size:11.5px;color:var(--muted)}
+.wf .shap{display:grid;grid-template-columns:110px 1fr;gap:4px 8px;font-size:12px;align-items:center}
+.wf .shap .p{height:11px;border-radius:3px;background:var(--bad)} .wf .shap .n{height:11px;border-radius:3px;background:var(--accent)}
+.wf .hist{display:flex;align-items:flex-end;gap:3px;height:70px;padding:4px;background:var(--soft);border-radius:8px}
+.wf .hist div{flex:1;background:var(--accent);border-radius:2px 2px 0 0;opacity:.8}
+.wf .hist div.hi{background:var(--bad)}
+.wf .sl{font-size:12px;display:grid;grid-template-columns:1fr 2fr;gap:6px;align-items:center}
+.wf .sl .track{height:6px;border-radius:3px;background:var(--line);position:relative}
+.wf .sl .track b{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--accent)}
+/* calculadora */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}
+@media (max-width:760px){.calc{grid-template-columns:1fr}}
+.calc label{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.calc input[type=number],.calc select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.calc input[type=range]{width:100%}
+.calc .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.calc button{font:inherit;font-size:13px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.calc button:hover{border-color:var(--accent)}
+.calc details{margin-top:8px;font-size:14px} .calc summary{cursor:pointer;color:var(--accent);font-weight:600}
+.calc .cat input{width:78px}
+.decision{border-radius:10px;padding:14px 16px;margin-top:10px}
+.decision .h{font-size:19px;font-weight:700}
+.decision .why{font-size:13.5px;margin-top:4px}
+.dA{background:var(--ok-soft);color:var(--ok)} .dB{background:var(--accent-soft);color:var(--accent)}
+.dC{background:var(--bad-soft);color:var(--bad)} .dD{background:var(--soft);color:var(--muted)} .dV{background:var(--warn-soft);color:var(--warn)}
+.best td{font-weight:700}
+.neg{color:var(--bad)} .pos{color:var(--ok)}
+/* gantt */
+.gantt{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(4,1fr);gap:6px 4px;font-size:13.5px;align-items:center}
+.gantt .hd{font-weight:600;color:var(--muted);font-size:12.5px;text-align:center}
+.gantt .bar{height:24px;border-radius:6px;color:#fff;font-size:11.5px;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.c1{background:#5b7fe0}.c2{background:#2f5bd3}.c3{background:#1f8a5b}.c4{background:#7a4fc4}.c5{background:#b4570c}.c6{background:#5b616c}
+/* árbol */
+.tree{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.tree{grid-template-columns:1fr}}
+footer{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+
+<span class="pill">Propuesta técnica · v2</span>
+<h1>Deep Retention: retención selectiva de clientes con redes neuronales</h1>
+<p class="sub">Solución propuesta para el proyecto de IA · v1: 28‑10‑2026 · v2: 28‑11‑2026</p>
+
+<div class="callout warn">
+  <strong>Qué cambia en la v2.</strong> La v1 se escribió sin ver los datos. Esta versión parte del archivo real
+  (<code>Customer-Churn-Records.csv</code>) y corrige lo que los datos contradicen:
+  <ol style="margin:6px 0 0;padding-left:20px">
+    <li><b>Fuga de datos en <code>Complain</code>:</b> 2.034 de los 2.044 clientes con queja abandonaron. Con esa columna cualquier modelo llega a un ROC‑AUC de 0,999 sin aprender nada útil. Se excluye.</li>
+    <li><b>Tres columnas sin señal:</b> <code>Satisfaction Score</code>, <code>Card Type</code> y <code>Point Earned</code> tienen tasas de abandono planas (19,3 %–21,8 %). Se dejan fuera del modelo y se documentan con una ablación.</li>
+    <li><b>Umbral VIP corregido:</b> con saldo ≥ $100.000 el 48 % de la cartera sería «patrimonial». Se sube a ≥ $150.000 (969 clientes, ≈ 10 %).</li>
+    <li><b>Línea base medida, no supuesta:</b> la regresión logística da ROC‑AUC 0,76 y un gradient boosting 0,87. La relación es no lineal, así que la red tiene margen real para aportar.</li>
+    <li><b>Nuevos elementos:</b> <code>NumOfProducts</code> como categoría, SHAP con <code>PermutationExplainer</code>, comparación de políticas («retener a todos», umbral 0,5 y selectiva) y curva de ganancia.</li>
+  </ol>
+</div>
+
+<div class="callout">
+  <strong>Idea central.</strong> Un perceptrón multicapa estima la probabilidad de fuga de cada cliente. Esa probabilidad se
+  <em>calibra</em> para que sea fiable como número, y un motor financiero la combina con el margen del cliente y el catálogo de incentivos.
+  Para cada cliente se calcula la ganancia neta esperada de cada incentivo, se elige el mejor y <strong>solo se actúa si la ganancia es positiva</strong>.
+  Todo se expone en una app de Streamlit con tres vistas y se resume en un informe ejecutivo en PDF.
+</div>
+
+<div class="hero">
+  <div class="card"><b>Dataset</b><span>Customer Churn Records (10.000 × 18)</span></div>
+  <div class="card"><b>Modelo</b><span>MLP 17 → 128 → 64 → 1 + calibración</span></div>
+  <div class="card"><b>Decisión</b><span>argmax de la ganancia neta &gt; 0</span></div>
+  <div class="card"><b>Interfaz</b><span>Streamlit · 3 vistas</span></div>
+</div>
+
+<nav class="toc">
+  <strong>Contenido</strong>
+  <ol>
+    <li><a href="#arq">Arquitectura general</a></li>
+    <li><a href="#datos">Datos y modelo de margen</a></li>
+    <li><a href="#prep">Preprocesamiento sin fuga de datos</a></li>
+    <li><a href="#red">Red neuronal</a></li>
+    <li><a href="#cal">Calibración de probabilidades</a></li>
+    <li><a href="#eval">Evaluación y explicabilidad (SHAP)</a></li>
+    <li><a href="#fin">Motor financiero de decisión</a></li>
+    <li><a href="#sim">Calculadora interactiva</a></li>
+    <li><a href="#app">Aplicación Streamlit</a></li>
+    <li><a href="#kpi">Indicadores del informe ejecutivo</a></li>
+    <li><a href="#repo">Repositorio y reproducibilidad</a></li>
+    <li><a href="#plan">Plan de trabajo</a></li>
+    <li><a href="#rub">Cobertura de la rúbrica</a></li>
+    <li><a href="#riesgos">Riesgos, supuestos y decisiones pendientes</a></li>
+  </ol>
+</nav>
+
+<!-- 1 ─────────────────────────────────────────── -->
+<h2 id="arq"><span class="num">1</span>Arquitectura general</h2>
+<p class="lead">Dos bloques: un <b>bloque predictivo</b> (arriba), que produce una probabilidad fiable, y un <b>bloque de negocio</b> (abajo), que la convierte en una decisión con costo y retorno.</p>
+
+<svg viewBox="0 0 920 350" class="diagram" role="img" aria-label="Arquitectura general del sistema">
+  <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <text x="20" y="20" class="ts">BLOQUE PREDICTIVO</text>
+  <rect x="20" y="30" width="180" height="66" rx="10" class="bx"/>
+  <text x="110" y="58" class="t b" text-anchor="middle">Datos de clientes</text>
+  <text x="110" y="78" class="tm" text-anchor="middle">CSV · 10.000 filas · sin Complain</text>
+  <rect x="250" y="30" width="180" height="66" rx="10" class="bx"/>
+  <text x="340" y="58" class="t b" text-anchor="middle">Preprocesamiento</text>
+  <text x="340" y="78" class="tm" text-anchor="middle">escalado · one‑hot</text>
+  <rect x="480" y="30" width="180" height="66" rx="10" class="bx-a"/>
+  <text x="570" y="58" class="t b" text-anchor="middle">Red neuronal MLP</text>
+  <text x="570" y="78" class="tm" text-anchor="middle">Keras · pesos de clase</text>
+  <rect x="710" y="30" width="190" height="66" rx="10" class="bx-a"/>
+  <text x="805" y="58" class="t b" text-anchor="middle">Calibración</text>
+  <text x="805" y="78" class="tm" text-anchor="middle">Platt → P(fuga) fiable</text>
+  <line x1="200" y1="63" x2="246" y2="63" class="arrow" marker-end="url(#ah1)"/>
+  <line x1="430" y1="63" x2="476" y2="63" class="arrow" marker-end="url(#ah1)"/>
+  <line x1="660" y1="63" x2="706" y2="63" class="arrow" marker-end="url(#ah1)"/>
+
+  <text x="20" y="150" class="ts">BLOQUE DE NEGOCIO</text>
+  <path d="M110,96 V192 H246" class="arrow" marker-end="url(#ah1)"/>
+  <rect x="250" y="165" width="180" height="56" rx="10" class="bx"/>
+  <text x="340" y="189" class="t b" text-anchor="middle">Modelo de margen</text>
+  <text x="340" y="207" class="tm" text-anchor="middle">saldo · productos · tarjeta</text>
+  <rect x="250" y="255" width="180" height="56" rx="10" class="bx"/>
+  <text x="340" y="279" class="t b" text-anchor="middle">Catálogo de incentivos</text>
+  <text x="340" y="297" class="tm" text-anchor="middle">costo · efectividad</text>
+  <rect x="480" y="195" width="180" height="90" rx="10" class="bx-ok"/>
+  <text x="570" y="225" class="t b" text-anchor="middle">Motor de decisión</text>
+  <text x="570" y="244" class="tm" text-anchor="middle">Gᵢ = p·eᵢ·M − cᵢ</text>
+  <text x="570" y="262" class="tm" text-anchor="middle">actuar si max Gᵢ &gt; 0</text>
+  <path d="M805,96 V145 H570 V191" class="arrow-a" marker-end="url(#ah1)"/>
+  <text x="690" y="138" class="ts" text-anchor="middle">p</text>
+  <line x1="430" y1="193" x2="476" y2="222" class="arrow" marker-end="url(#ah1)"/>
+  <line x1="430" y1="283" x2="476" y2="258" class="arrow" marker-end="url(#ah1)"/>
+  <rect x="710" y="180" width="190" height="56" rx="10" class="bx-vio"/>
+  <text x="805" y="204" class="t b" text-anchor="middle">App Streamlit</text>
+  <text x="805" y="222" class="tm" text-anchor="middle">buscador · panel · simulador</text>
+  <rect x="710" y="262" width="190" height="56" rx="10" class="bx-vio"/>
+  <text x="805" y="286" class="t b" text-anchor="middle">Informe ejecutivo PDF</text>
+  <text x="805" y="304" class="tm" text-anchor="middle">ROI · SHAP · matriz</text>
+  <line x1="660" y1="228" x2="706" y2="210" class="arrow" marker-end="url(#ah1)"/>
+  <line x1="660" y1="255" x2="706" y2="286" class="arrow" marker-end="url(#ah1)"/>
+</svg>
+<p class="cap">El entrenamiento (arriba) se ejecuta una vez y guarda los artefactos; la app y el informe solo cargan esos artefactos para la inferencia.</p>
+
+<div class="grid g3" style="margin-top:14px">
+  <div class="card"><b>Pila tecnológica</b><p class="mono" style="font-size:13px;margin:6px 0 0">Python 3.11 · pandas · scikit‑learn · TensorFlow/Keras · shap · Streamlit · Plotly · joblib</p></div>
+  <div class="card"><b>¿Por qué Keras?</b><p style="margin:6px 0 0;font-size:14px">Admite <code>class_weight</code>, <code>EarlyStopping</code> y guardado <code>.keras</code> de forma nativa, que es justo lo que pide la guía. Es el camino más corto para un equipo que empieza.</p></div>
+  <div class="card"><b>¿Por qué Streamlit?</b><p style="margin:6px 0 0;font-size:14px">Admite varias páginas, controles deslizantes y gráficos Plotly sin escribir HTML, y se puede publicar gratis en Streamlit Community Cloud para dar un enlace de demostración.</p></div>
+</div>
+
+<!-- 2 ─────────────────────────────────────────── -->
+<h2 id="datos"><span class="num">2</span>Datos y modelo de margen</h2>
+<p class="lead">Usamos el archivo entregado, <b><code>Customer-Churn-Records.csv</code></b>: 10.000 clientes de un banco europeo (Francia, Alemania y España) con un <b>20,4 % de abandono</b>, sin valores nulos ni IDs duplicados. Es el conjunto clásico «Churn Modelling» más cuatro columnas nuevas, y esas cuatro columnas son justo las que requieren cuidado.</p>
+
+<div class="tw"><table>
+  <thead><tr><th>Variable</th><th>Tipo</th><th>Tratamiento</th><th>Uso</th></tr></thead>
+  <tbody>
+    <tr><td><code>CreditScore</code>, <code>Age</code>, <code>Tenure</code>, <code>EstimatedSalary</code></td><td>Numérica</td><td>StandardScaler</td><td>Red</td></tr>
+    <tr><td><code>Balance</code></td><td>Numérica (36,2 % en cero)</td><td>StandardScaler + indicador <code>saldo_cero</code></td><td>Red y margen</td></tr>
+    <tr><td><code>NumOfProducts</code></td><td>Entera 1–4</td><td><b>OneHotEncoder</b> (efecto en U, ver abajo)</td><td>Red y margen</td></tr>
+    <tr><td><code>HasCrCard</code>, <code>IsActiveMember</code></td><td>Binaria</td><td>Sin cambio (passthrough)</td><td>Red (tarjeta también en margen)</td></tr>
+    <tr><td><code>Geography</code>, <code>Gender</code></td><td>Categórica</td><td>OneHotEncoder</td><td>Red (género con ablación de sesgo)</td></tr>
+    <tr><td><code>Exited</code></td><td>Objetivo (0/1)</td><td>—</td><td>Etiqueta</td></tr>
+    <tr><td><code>RowNumber</code>, <code>CustomerId</code>, <code>Surname</code></td><td>Identificadores</td><td>Se excluyen del modelo</td><td><code>CustomerId</code> solo para el buscador</td></tr>
+    <tr style="background:var(--bad-soft)"><td><code>Complain</code></td><td>Binaria</td><td><b>Excluida: fuga de datos</b></td><td>Solo se menciona en el informe</td></tr>
+    <tr><td><code>Satisfaction Score</code>, <code>Card Type</code>, <code>Point Earned</code></td><td>Ordinal / categórica / numérica</td><td>Excluidas por defecto (ablación en el notebook)</td><td>Contexto en el buscador</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Lo que dicen los datos (EDA preliminar)</h3>
+<div class="grid g2">
+  <div class="callout warn" style="margin:0"><b>Fuga de datos en <code>Complain</code>.</b> De 2.044 clientes con queja, 2.034 abandonaron, y solo 4 de los que abandonaron no se habían quejado. La queja casi siempre se registra <em>durante</em> la salida, así que en producción no estaría disponible antes. Medido: la regresión logística pasa de 0,76 a <b>0,999</b> de ROC‑AUC al incluirla. Un resultado así en la defensa revelaría la fuga al instante.</div>
+  <div class="tw"><table>
+    <thead><tr><th>Señal</th><th class="r">Tasa de abandono</th></tr></thead>
+    <tbody>
+      <tr><td>1 / 2 / 3 / 4 productos</td><td class="r">27,7 % / <b>7,6 %</b> / 82,7 % / 100 %</td></tr>
+      <tr><td>Alemania frente a Francia y España</td><td class="r"><b>32,4 %</b> frente a 16,2 % y 16,7 %</td></tr>
+      <tr><td>Edad 18–30 / 41–50 / 51–60</td><td class="r">7,5 % / 34,0 % / <b>56,2 %</b></td></tr>
+      <tr><td>Miembro inactivo frente a activo</td><td class="r">26,9 % frente a 14,3 %</td></tr>
+      <tr><td>Satisfacción 1…5 · tipo de tarjeta</td><td class="r">19,3 %–21,8 %: sin señal</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<p class="cap">El efecto de <code>NumOfProducts</code> no es monótono: dos productos retienen y tres o más casi garantizan la fuga. Por eso se codifica como categoría. La edad también es no lineal (sube hasta los 60 y luego baja), y eso explica que la regresión logística se quede corta.</p>
+
+<h3>El dato que falta: el margen del cliente</h3>
+<p>Ningún dataset público trae el margen que cada cliente aporta al banco, y la fórmula lo necesita. Proponemos un <b>modelo de margen explícito y parametrizable</b>, documentado como supuesto en el informe y editable en el simulador:</p>
+<div class="formula">
+  Margen anual M = <span class="v v1">2,5 % × Saldo</span> + <span class="v v2">$60 × Nº productos</span> + <span class="v v3">$90 × Tiene tarjeta</span> − <span class="v v4">$120 costo de servicio</span>
+  <small>Margen financiero del saldo + comisiones por producto + ingreso por tarjeta − costo de atender al cliente. Si M ≤ 0, el cliente es <b>deficitario</b>.<br>
+  Los valores son supuestos de referencia (no vienen del enunciado) y se pueden cambiar en <code>config.py</code> y en el simulador. Horizonte por defecto: 1 año.</small>
+</div>
+<div class="callout warn">Con estos supuestos, un cliente con saldo cero y un solo producto tiene un margen de 60 − 120 = <b>−$60</b>. Es exactamente el perfil «saldo bajo / deficitario» que el enunciado pide dejar ir. Sobre la cartera real, el <b>9,9 %</b> de los clientes queda deficitario y el margen mediano es de <b>$2.453</b> al año.</div>
+<p class="cap"><code>Point Earned</code> no predice la fuga, pero puede servir para darle contenido a la «bonificación transaccional» (puntos extra). Lo dejamos como idea opcional para el catálogo.</p>
+
+<!-- 3 ─────────────────────────────────────────── -->
+<h2 id="prep"><span class="num">3</span>Preprocesamiento sin fuga de datos</h2>
+<p class="lead">La rúbrica penaliza la fuga de datos (<i>data leakage</i>). La regla es simple: <b>primero se divide y después se ajusta</b>. El escalador y el codificador solo «ven» el conjunto de entrenamiento.</p>
+
+<svg viewBox="0 0 900 260" class="diagram" role="img" aria-label="Pipeline de preprocesamiento">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+    <marker id="ah2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah-a"/></marker>
+  </defs>
+  <rect x="20" y="98" width="150" height="64" rx="10" class="bx"/>
+  <text x="95" y="125" class="t b" text-anchor="middle">Dataset</text>
+  <text x="95" y="144" class="tm" text-anchor="middle">10.000 clientes</text>
+  <text x="200" y="92" class="ts">split estratificado</text>
+  <path d="M170,130 C200,130 200,48 226,48" class="arrow" marker-end="url(#ah2)"/>
+  <line x1="170" y1="130" x2="226" y2="130" class="arrow" marker-end="url(#ah2)"/>
+  <path d="M170,130 C200,130 200,212 226,212" class="arrow" marker-end="url(#ah2)"/>
+  <rect x="230" y="20" width="150" height="56" rx="10" class="bx-a"/>
+  <text x="305" y="44" class="t b" text-anchor="middle">Entrenamiento</text>
+  <text x="305" y="62" class="tm" text-anchor="middle">70 % · 7.000</text>
+  <rect x="230" y="102" width="150" height="56" rx="10" class="bx"/>
+  <text x="305" y="126" class="t b" text-anchor="middle">Validación</text>
+  <text x="305" y="144" class="tm" text-anchor="middle">15 % · early stop + calib.</text>
+  <rect x="230" y="184" width="150" height="56" rx="10" class="bx"/>
+  <text x="305" y="208" class="t b" text-anchor="middle">Prueba</text>
+  <text x="305" y="226" class="tm" text-anchor="middle">15 % · solo al final</text>
+  <rect x="460" y="50" width="230" height="160" rx="10" class="bx-ok"/>
+  <text x="575" y="76" class="t b" text-anchor="middle">ColumnTransformer</text>
+  <text x="575" y="104" class="tm" text-anchor="middle">StandardScaler → numéricas</text>
+  <text x="575" y="126" class="tm" text-anchor="middle">OneHot → país, género, productos</text>
+  <text x="575" y="148" class="tm" text-anchor="middle">passthrough → binarias</text>
+  <text x="575" y="182" class="ts" text-anchor="middle">guardado: preprocesador.joblib</text>
+  <line x1="380" y1="48" x2="456" y2="88" class="arrow-a" marker-end="url(#ah2a)"/>
+  <text x="400" y="56" class="ts" style="fill:var(--accent)">fit + transform</text>
+  <line x1="380" y1="130" x2="456" y2="130" class="dash" marker-end="url(#ah2)"/>
+  <line x1="380" y1="212" x2="456" y2="172" class="dash" marker-end="url(#ah2)"/>
+  <text x="392" y="200" class="ts">solo transform</text>
+  <rect x="740" y="100" width="140" height="60" rx="10" class="bx"/>
+  <text x="810" y="125" class="t b" text-anchor="middle">Matriz X</text>
+  <text x="810" y="143" class="tm" text-anchor="middle">17 columnas</text>
+  <line x1="690" y1="130" x2="736" y2="130" class="arrow" marker-end="url(#ah2)"/>
+</svg>
+<p class="cap">La línea continua indica que el transformador aprende las medias, las desviaciones y las categorías solo del conjunto de entrenamiento. Las líneas discontinuas reutilizan lo aprendido sin volver a ajustar nada. 17 columnas = 5 numéricas + 2 binarias + 1 indicador de saldo cero + 3 países + 2 géneros + 4 niveles de productos. <code>Complain</code> se elimina antes del split.</p>
+
+<!-- 4 ─────────────────────────────────────────── -->
+<h2 id="red"><span class="num">4</span>Red neuronal</h2>
+<p class="lead">Perceptrón multicapa con la arquitectura recomendada por la guía, con regularización completa y pesos de clase para compensar el desbalance (20 % abandona y 80 % se queda).</p>
+
+<svg viewBox="0 0 900 340" class="diagram" role="img" aria-label="Arquitectura del perceptrón multicapa">
+<line x1="90" y1="72" x2="300" y2="46" class="edge"/>
+<line x1="90" y1="72" x2="300" y2="72" class="edge"/>
+<line x1="90" y1="72" x2="300" y2="98" class="edge"/>
+<line x1="90" y1="72" x2="300" y2="124" class="edge"/>
+<line x1="90" y1="72" x2="300" y2="150" class="edge"/>
+<line x1="90" y1="72" x2="300" y2="176" class="edge"/>
+<line x1="90" y1="72" x2="300" y2="202" class="edge"/>
+<line x1="90" y1="72" x2="300" y2="228" class="edge"/>
+<line x1="90" y1="72" x2="300" y2="254" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="46" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="72" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="98" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="124" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="150" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="176" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="202" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="228" class="edge"/>
+<line x1="90" y1="98" x2="300" y2="254" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="46" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="72" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="98" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="124" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="150" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="176" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="202" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="228" class="edge"/>
+<line x1="90" y1="124" x2="300" y2="254" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="46" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="72" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="98" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="124" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="150" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="176" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="202" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="228" class="edge"/>
+<line x1="90" y1="150" x2="300" y2="254" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="46" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="72" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="98" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="124" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="150" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="176" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="202" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="228" class="edge"/>
+<line x1="90" y1="176" x2="300" y2="254" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="46" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="72" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="98" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="124" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="150" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="176" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="202" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="228" class="edge"/>
+<line x1="90" y1="202" x2="300" y2="254" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="46" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="72" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="98" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="124" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="150" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="176" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="202" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="228" class="edge"/>
+<line x1="90" y1="228" x2="300" y2="254" class="edge"/>
+<line x1="300" y1="46" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="46" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="46" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="46" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="46" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="46" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="46" x2="510" y2="228" class="edge"/>
+<line x1="300" y1="72" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="72" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="72" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="72" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="72" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="72" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="72" x2="510" y2="228" class="edge"/>
+<line x1="300" y1="98" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="98" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="98" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="98" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="98" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="98" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="98" x2="510" y2="228" class="edge"/>
+<line x1="300" y1="124" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="124" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="124" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="124" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="124" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="124" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="124" x2="510" y2="228" class="edge"/>
+<line x1="300" y1="150" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="150" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="150" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="150" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="150" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="150" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="150" x2="510" y2="228" class="edge"/>
+<line x1="300" y1="176" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="176" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="176" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="176" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="176" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="176" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="176" x2="510" y2="228" class="edge"/>
+<line x1="300" y1="202" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="202" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="202" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="202" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="202" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="202" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="202" x2="510" y2="228" class="edge"/>
+<line x1="300" y1="228" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="228" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="228" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="228" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="228" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="228" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="228" x2="510" y2="228" class="edge"/>
+<line x1="300" y1="254" x2="510" y2="72" class="edge"/>
+<line x1="300" y1="254" x2="510" y2="98" class="edge"/>
+<line x1="300" y1="254" x2="510" y2="124" class="edge"/>
+<line x1="300" y1="254" x2="510" y2="150" class="edge"/>
+<line x1="300" y1="254" x2="510" y2="176" class="edge"/>
+<line x1="300" y1="254" x2="510" y2="202" class="edge"/>
+<line x1="300" y1="254" x2="510" y2="228" class="edge"/>
+<line x1="510" y1="72" x2="720" y2="150" class="edge"/>
+<line x1="510" y1="98" x2="720" y2="150" class="edge"/>
+<line x1="510" y1="124" x2="720" y2="150" class="edge"/>
+<line x1="510" y1="150" x2="720" y2="150" class="edge"/>
+<line x1="510" y1="176" x2="720" y2="150" class="edge"/>
+<line x1="510" y1="202" x2="720" y2="150" class="edge"/>
+<line x1="510" y1="228" x2="720" y2="150" class="edge"/>
+<circle cx="90" cy="72" r="9" class="n-in"/>
+<circle cx="90" cy="98" r="9" class="n-in"/>
+<circle cx="90" cy="124" r="9" class="n-in"/>
+<circle cx="90" cy="150" r="9" class="n-in"/>
+<circle cx="90" cy="176" r="9" class="n-in"/>
+<circle cx="90" cy="202" r="9" class="n-in"/>
+<circle cx="90" cy="228" r="9" class="n-in"/>
+<text x="90" y="252" class="tm" text-anchor="middle">⋮</text>
+<text x="90" y="288" class="t b" text-anchor="middle">Entrada</text>
+<text x="90" y="305" class="tm" text-anchor="middle">17 variables</text>
+<text x="90" y="322" class="tm" text-anchor="middle">escaladas + one-hot</text>
+<circle cx="300" cy="46" r="9" class="n-h"/>
+<circle cx="300" cy="72" r="9" class="n-h"/>
+<circle cx="300" cy="98" r="9" class="n-h"/>
+<circle cx="300" cy="124" r="9" class="n-h"/>
+<circle cx="300" cy="150" r="9" class="n-h"/>
+<circle cx="300" cy="176" r="9" class="n-h"/>
+<circle cx="300" cy="202" r="9" class="n-h"/>
+<circle cx="300" cy="228" r="9" class="n-h"/>
+<circle cx="300" cy="254" r="9" class="n-h"/>
+<text x="300" y="278" class="tm" text-anchor="middle">⋮</text>
+<text x="300" y="288" class="t b" text-anchor="middle">Densa 128</text>
+<text x="300" y="305" class="tm" text-anchor="middle">ReLU · BatchNorm</text>
+<text x="300" y="322" class="tm" text-anchor="middle">Dropout 0.3</text>
+<circle cx="510" cy="72" r="9" class="n-h"/>
+<circle cx="510" cy="98" r="9" class="n-h"/>
+<circle cx="510" cy="124" r="9" class="n-h"/>
+<circle cx="510" cy="150" r="9" class="n-h"/>
+<circle cx="510" cy="176" r="9" class="n-h"/>
+<circle cx="510" cy="202" r="9" class="n-h"/>
+<circle cx="510" cy="228" r="9" class="n-h"/>
+<text x="510" y="252" class="tm" text-anchor="middle">⋮</text>
+<text x="510" y="288" class="t b" text-anchor="middle">Densa 64</text>
+<text x="510" y="305" class="tm" text-anchor="middle">ReLU</text>
+<text x="510" y="322" class="tm" text-anchor="middle">Dropout 0.2</text>
+<circle cx="720" cy="150" r="9" class="n-out"/>
+<text x="720" y="288" class="t b" text-anchor="middle">Salida 1</text>
+<text x="720" y="305" class="tm" text-anchor="middle">Sigmoide</text>
+<text x="720" y="322" class="tm" text-anchor="middle">p ∈ [0, 1]</text>
+<line x1="732" y1="150" x2="790" y2="150" class="arrow" marker-end="url(#ah-nn)"/>
+<rect x="796" y="128" width="96" height="44" rx="8" class="bx-ok"/>
+<text x="844" y="148" class="t b" text-anchor="middle">P(fuga)</text>
+<text x="844" y="164" class="tm" text-anchor="middle">ej. 0.72</text>
+<defs><marker id="ah-nn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+</svg>
+<p class="cap">Se dibujan solo algunas neuronas por capa. Parámetros entrenables aproximados: 17·128+128 + BatchNorm 256 + 128·64+64 + 64+1 ≈ <b>10.900</b>, una red pequeña acorde con 7.000 filas de entrenamiento.</p>
+
+<div class="grid g2" style="margin-top:14px">
+  <div class="tw"><table>
+    <thead><tr><th>Hiperparámetro</th><th>Valor propuesto</th></tr></thead>
+    <tbody>
+      <tr><td>Optimizador</td><td>Adam, tasa de aprendizaje 1e‑3</td></tr>
+      <tr><td>Pérdida</td><td>Entropía cruzada binaria</td></tr>
+      <tr><td>Lote / épocas máx.</td><td>256 / 200</td></tr>
+      <tr><td>Early Stopping</td><td><code>val_loss</code>, paciencia 15, <code>restore_best_weights</code></td></tr>
+      <tr><td>Ajuste fino de la tasa</td><td>ReduceLROnPlateau ×0,5 (paciencia 5)</td></tr>
+      <tr><td>Pesos de clase</td><td>{0: 0,63 · 1: 2,45} = N / (2·Nₖ)</td></tr>
+      <tr><td>Semilla</td><td>Fija (42) para reproducibilidad</td></tr>
+    </tbody>
+  </table></div>
+<pre><code># src/model.py
+def construir_mlp(n_entradas: int) -> keras.Model:
+    m = keras.Sequential([
+        keras.Input(shape=(n_entradas,)),
+        layers.Dense(128, activation="relu"),
+        layers.BatchNormalization(),
+        layers.Dropout(0.3),
+        layers.Dense(64, activation="relu"),
+        layers.Dropout(0.2),
+        layers.Dense(1, activation="sigmoid"),
+    ])
+    m.compile(optimizer=keras.optimizers.Adam(1e-3),
+              loss="binary_crossentropy",
+              metrics=[keras.metrics.AUC(name="roc_auc"),
+                       keras.metrics.AUC(curve="PR", name="pr_auc")])
+    return m</code></pre>
+</div>
+<div class="callout ok"><b>Dos modelos de referencia, ya medidos</b> (split 85/15 estratificado, sin <code>Complain</code>):
+  <b>regresión logística</b> ROC‑AUC 0,76 · PR‑AUC 0,44 (suelo) y <b>HistGradientBoosting</b> ROC‑AUC 0,87 · PR‑AUC 0,70 (techo práctico en datos tabulares).
+  El objetivo de la red es quedar cerca del techo (≥ 0,85). La distancia de 0,11 entre ambos confirma que hay no linealidad que una red sí puede capturar, así que comparar «MLP frente a regresión logística» será un argumento sólido para la «Junta Directiva».</div>
+
+<!-- 5 ─────────────────────────────────────────── -->
+<h2 id="cal"><span class="num">5</span>Calibración de probabilidades</h2>
+<div class="grid g2" style="align-items:center">
+  <div>
+    <p>Este es el detalle técnico más importante de la propuesta. Los <b>pesos de clase</b> corrigen el desbalance, pero tienen un efecto secundario: la red <b>sobreestima</b> sistemáticamente la probabilidad de fuga. Si dice 0,60, la frecuencia real de fuga puede ser 0,35.</p>
+    <p>Para clasificar no importa, pero aquí la probabilidad entra <b>multiplicando dinero</b> en la fórmula. Una probabilidad inflada haría que el sistema gastara en incentivos que no compensan.</p>
+    <p><b>Solución:</b> después de entrenar, ajustamos un calibrador de Platt (regresión logística sobre el logit de la red) en el conjunto de validación. Lo verificamos en el de prueba con el <b>Brier score</b>, el <b>ECE</b> (error de calibración esperado) y un diagrama de fiabilidad. Esto también cubre la métrica «Precisión de Calibración» que pide la plantilla.</p>
+    <p class="cap">El conjunto de validación se usa dos veces (Early Stopping y calibración). Platt solo ajusta 2 parámetros, así que el sesgo es mínimo, y la prueba final se hace sobre el conjunto de prueba, que no se ha tocado. Si el ECE de prueba sale alto, la alternativa es la regresión isotónica.</p>
+  </div>
+  <div>
+    <svg viewBox="0 0 320 300" class="diagram" role="img" aria-label="Diagrama de fiabilidad ilustrativo">
+      <line x1="50" y1="250" x2="300" y2="250" class="grid-l"/><line x1="50" y1="20" x2="50" y2="250" class="grid-l"/>
+      <line x1="50" y1="192" x2="300" y2="192" class="grid-l" stroke-opacity=".5"/><line x1="50" y1="135" x2="300" y2="135" class="grid-l" stroke-opacity=".5"/><line x1="50" y1="77" x2="300" y2="77" class="grid-l" stroke-opacity=".5"/>
+      <line x1="50" y1="250" x2="300" y2="20" class="dash"/>
+      <path d="M50,250 C120,248 170,215 215,165 C250,120 275,75 300,40" class="c-raw"/>
+      <path d="M50,250 C110,196 170,140 230,86 C260,60 285,38 300,24" class="c-cal"/>
+      <text x="175" y="285" class="tm" text-anchor="middle">probabilidad predicha</text>
+      <text x="18" y="135" class="tm" text-anchor="middle" transform="rotate(-90 18 135)">frecuencia real de fuga</text>
+      <rect x="62" y="28" width="12" height="4" style="fill:var(--bad)"/><text x="80" y="34" class="ts">red con pesos de clase</text>
+      <rect x="62" y="46" width="12" height="4" style="fill:var(--ok)"/><text x="80" y="52" class="ts">tras calibrar</text>
+      <line x1="62" y1="66" x2="74" y2="66" class="dash"/><text x="80" y="70" class="ts">calibración perfecta</text>
+    </svg>
+    <p class="cap">Ilustrativo: la curva roja por debajo de la diagonal indica que la red sobreestima el riesgo.</p>
+  </div>
+</div>
+
+<!-- 6 ─────────────────────────────────────────── -->
+<h2 id="eval"><span class="num">6</span>Evaluación y explicabilidad</h2>
+<div class="grid g2">
+  <div>
+    <h3>Métricas técnicas (sobre el conjunto de prueba)</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Métrica</th><th>Qué mide</th><th>Meta para la red*</th></tr></thead>
+      <tbody>
+        <tr><td>ROC‑AUC</td><td>Capacidad de ordenar clientes por riesgo</td><td>≥ 0,85 (ref. 0,76–0,87)</td></tr>
+        <tr><td>PR‑AUC</td><td>Calidad en la clase minoritaria (fuga)</td><td>≥ 0,65 (ref. 0,44–0,70)</td></tr>
+        <tr><td>Brier score</td><td>Error cuadrático de la probabilidad</td><td>≈ 0,10</td></tr>
+        <tr><td>ECE</td><td>Desajuste entre lo predicho y lo observado</td><td>&lt; 0,03 tras calibrar</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">* «ref.» es el rango medido entre la regresión logística y el gradient boosting. Un ROC‑AUC superior a 0,95 se tratará como síntoma de fuga de datos, no como un éxito.</p>
+  </div>
+  <div>
+    <h3>Explicabilidad con SHAP</h3>
+    <ul>
+      <li><b>Global:</b> gráfico <i>beeswarm</i> con ~500 clientes de prueba para identificar los <b>3 factores determinantes</b> que pide el informe.</li>
+      <li><b>Individual:</b> gráfico de cascada en el buscador, para que el ejecutivo vea <em>por qué</em> ese cliente tiene riesgo.</li>
+      <li>Explicador: <code>shap.PermutationExplainer</code> sobre la predicción calibrada, con un fondo de 100 clientes (k‑means). No depende del framework, es más rápido que <code>KernelExplainer</code> y respeta la aditividad. Se precalcula para la cartera y se calcula en vivo para clientes nuevos.</li>
+      <li>Las variables one‑hot (país y productos) se <b>agregan</b> por variable original antes de graficar, para que el gerente vea «Nº de productos» y no «NumOfProducts_3».</li>
+      <li>Hipótesis respaldada por el EDA: <b>edad</b>, <b>número de productos</b>, <b>país (Alemania)</b> y <b>miembro inactivo</b>.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 7 ─────────────────────────────────────────── -->
+<h2 id="fin"><span class="num">7</span>Motor financiero de decisión</h2>
+<p class="lead">Es el corazón del 25 % de la nota. No usamos ningún umbral fijo de 0,5: la fórmula del enunciado se evalúa <b>para cada incentivo del catálogo</b> y se elige el que más ganancia deja.</p>
+
+<div class="formula">
+  G<sub>i</sub> = ( <span class="v v1">p</span> × <span class="v v2">e<sub>i</sub></span> × <span class="v v3">M</span> ) − <span class="v v4">c<sub>i</sub></span>
+  &nbsp;&nbsp;→&nbsp;&nbsp; i* = argmax G<sub>i</sub> &nbsp;&nbsp;→&nbsp;&nbsp; actuar solo si G<sub>i*</sub> &gt; 0
+  <small><b>p</b> probabilidad calibrada de fuga · <b>eᵢ</b> efectividad del incentivo (probabilidad de evitar la fuga si se aplica) · <b>M</b> margen del cliente en el horizonte · <b>cᵢ</b> costo unitario del incentivo</small>
+</div>
+
+<h3>Catálogo de incentivos (valores de partida, editables)</h3>
+<div class="tw"><table>
+  <thead><tr><th>Incentivo</th><th>Elegible para</th><th class="r">Costo cᵢ</th><th class="r">Efectividad eᵢ</th></tr></thead>
+  <tbody>
+    <tr><td><b>Gestor VIP + tarifa plana</b></td><td>Saldo ≥ $150.000 (cuentas patrimoniales, ≈ 10 % · 969 clientes)</td><td class="r">$400</td><td class="r">45 %</td></tr>
+    <tr><td><b>Exoneración de comisiones (12 meses)</b></td><td>Saldo entre $25.000 y $150.000 (clientes medianos · 5.408)</td><td class="r">$150</td><td class="r">28 %</td></tr>
+    <tr><td><b>Bonificación transaccional</b></td><td>Cualquier cliente con margen positivo</td><td class="r">$50</td><td class="r">20 %</td></tr>
+  </tbody>
+</table></div>
+<p class="cap">v1 usaba ≥ $100.000 para VIP, pero la mediana del saldo es $97.199: la mitad del banco habría sido «patrimonial». El umbral nuevo coincide con el percentil 90 ($149.245). Tanto los umbrales como los costos y las efectividades viven en <code>config.py</code>.</p>
+
+<h3>Algoritmo de decisión</h3>
+<svg viewBox="0 0 900 640" class="diagram" role="img" aria-label="Diagrama de flujo de la decisión">
+  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="220" y="16" width="240" height="44" rx="22" class="bx"/>
+  <text x="340" y="43" class="t b" text-anchor="middle">Cliente (ID o formulario)</text>
+  <line x1="340" y1="60" x2="340" y2="82" class="arrow" marker-end="url(#ah3)"/>
+  <rect x="220" y="86" width="240" height="48" rx="10" class="bx-a"/>
+  <text x="340" y="107" class="t b" text-anchor="middle">Red + calibración</text>
+  <text x="340" y="124" class="tm" text-anchor="middle">→ p</text>
+  <line x1="340" y1="134" x2="340" y2="156" class="arrow" marker-end="url(#ah3)"/>
+  <rect x="220" y="160" width="240" height="48" rx="10" class="bx"/>
+  <text x="340" y="181" class="t b" text-anchor="middle">Modelo de margen</text>
+  <text x="340" y="198" class="tm" text-anchor="middle">→ M</text>
+  <line x1="340" y1="208" x2="340" y2="226" class="arrow" marker-end="url(#ah3)"/>
+  <polygon points="340,230 440,270 340,310 240,270" class="bx-warn"/>
+  <text x="340" y="275" class="t b" text-anchor="middle">¿M ≤ 0?</text>
+  <line x1="440" y1="270" x2="596" y2="270" class="arrow" marker-end="url(#ah3)"/>
+  <text x="515" y="262" class="tm" text-anchor="middle">sí</text>
+  <rect x="600" y="242" width="270" height="56" rx="10" class="bx-bad"/>
+  <text x="735" y="266" class="t b" text-anchor="middle">C · Salida Permitida</text>
+  <text x="735" y="284" class="tm" text-anchor="middle">cliente deficitario · gasto $0</text>
+  <line x1="340" y1="310" x2="340" y2="338" class="arrow" marker-end="url(#ah3)"/>
+  <text x="352" y="328" class="tm">no</text>
+  <rect x="200" y="342" width="280" height="56" rx="10" class="bx"/>
+  <text x="340" y="365" class="t b" text-anchor="middle">Para cada incentivo elegible i</text>
+  <text x="340" y="384" class="tm" text-anchor="middle">Gᵢ = p · eᵢ · M − cᵢ</text>
+  <line x1="340" y1="398" x2="340" y2="418" class="arrow" marker-end="url(#ah3)"/>
+  <rect x="220" y="422" width="240" height="40" rx="10" class="bx"/>
+  <text x="340" y="447" class="t b" text-anchor="middle">G* = max Gᵢ</text>
+  <line x1="340" y1="462" x2="340" y2="480" class="arrow" marker-end="url(#ah3)"/>
+  <polygon points="340,484 470,528 340,572 210,528" class="bx-warn"/>
+  <text x="340" y="524" class="t b" text-anchor="middle">¿G* &gt; 0 y</text>
+  <text x="340" y="542" class="t b" text-anchor="middle">p ≥ p_mín?</text>
+  <line x1="470" y1="528" x2="596" y2="528" class="arrow" marker-end="url(#ah3)"/>
+  <text x="530" y="520" class="tm" text-anchor="middle">no</text>
+  <rect x="600" y="470" width="270" height="116" rx="10" class="bx"/>
+  <text x="735" y="494" class="t b" text-anchor="middle">Sin gasto: según p</text>
+  <text x="735" y="518" class="tm" text-anchor="middle">p ≥ 0,65 → C · Salida Permitida</text>
+  <text x="735" y="540" class="tm" text-anchor="middle">0,30 ≤ p &lt; 0,65 → V · Vigilancia</text>
+  <text x="735" y="562" class="tm" text-anchor="middle">p &lt; 0,30 → D · Estable</text>
+  <line x1="210" y1="528" x2="150" y2="528" class="arrow"/>
+  <line x1="150" y1="528" x2="150" y2="586" class="arrow" marker-end="url(#ah3)"/>
+  <text x="180" y="520" class="tm" text-anchor="middle">sí</text>
+  <rect x="20" y="590" width="300" height="44" rx="10" class="bx-ok"/>
+  <text x="170" y="610" class="t b" text-anchor="middle">Retener con incentivo i*</text>
+  <text x="170" y="626" class="tm" text-anchor="middle">A si es Gestor VIP · B en otro caso</text>
+</svg>
+<p class="cap"><b>p_mín</b> (0,30 por defecto, editable) aplica la fila D de la matriz del enunciado: un cliente estable no recibe incentivos aunque la fórmula diera un pequeño valor positivo. Si se pone a 0, el sistema sigue la fórmula pura. La franja de 0,30 a 0,65, que el enunciado deja sin definir, la resuelve la fórmula, y si no compensa queda en «Vigilancia».</p>
+
+<h3>Ejemplos resueltos (supuestos de la sección 2, horizonte de 1 año)</h3>
+<div class="tw"><table>
+  <thead><tr><th>Cliente</th><th class="r">p</th><th class="r">Saldo</th><th>Prod. / Tarjeta</th><th class="r">Margen M</th><th>Mejor opción</th><th class="r">G*</th><th>Decisión</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td class="r">0,72</td><td class="r">$160.000</td><td>2 / sí</td><td class="r">$4.090</td><td>Gestor VIP: 0,72·0,45·4.090 − 400 <br><span class="cap">(bonificación: +$539)</span></td><td class="r pos">+$925</td><td><span class="tag tA">A · Retención prioritaria</span></td></tr>
+    <tr><td>2</td><td class="r">0,70</td><td class="r">$60.000</td><td>1 / sí</td><td class="r">$1.530</td><td>Bonificación: 0,70·0,20·1.530 − 50 <br><span class="cap">(exoneración: +$150)</span></td><td class="r pos">+$164</td><td><span class="tag tB">B · Retención automatizada</span></td></tr>
+    <tr><td>3</td><td class="r">0,81</td><td class="r">$0</td><td>1 / no</td><td class="r neg">−$60</td><td>—</td><td class="r">—</td><td><span class="tag tC">C · Salida Permitida</span></td></tr>
+    <tr><td>4</td><td class="r">0,78</td><td class="r">$8.000</td><td>1 / no</td><td class="r">$140</td><td>Bonificación: 0,78·0,20·140 − 50</td><td class="r neg">−$28</td><td><span class="tag tC">C · Salida Permitida</span></td></tr>
+    <tr><td>5</td><td class="r">0,12</td><td class="r">$150.000</td><td>3 / sí</td><td class="r">$3.900</td><td>Bonificación: 0,12·0,20·3.900 − 50 <br><span class="cap">(VIP: −$189)</span></td><td class="r pos">+$44</td><td><span class="tag tD">D · Estable (p &lt; p_mín)</span></td></tr>
+  </tbody>
+</table></div>
+<div class="callout"><b>Por qué es mejor que un umbral fijo.</b> El cliente 4 tiene margen positivo y riesgo alto, así que un filtro de saldo lo retendría. La fórmula demuestra que el incentivo cuesta más de lo que recupera. El cliente 2 muestra que el sistema elige el incentivo <em>óptimo</em> y no simplemente el que corresponde a su segmento.</div>
+
+<!-- 8 ─────────────────────────────────────────── -->
+<h2 id="sim"><span class="num">8</span>Calculadora interactiva</h2>
+<p class="lead">Una muestra en miniatura de la lógica que tendrá la app. Puedes cambiar valores o cargar uno de los ejemplos.</p>
+
+<div class="card">
+  <div class="calc">
+    <div>
+      <div class="presets">
+        <button data-p="1">Cliente 1</button><button data-p="2">Cliente 2</button><button data-p="3">Cliente 3</button><button data-p="4">Cliente 4</button><button data-p="5">Cliente 5</button>
+      </div>
+      <label>Probabilidad de fuga p <span><input type="range" id="p" min="0" max="1" step="0.01"><b id="pv" class="mono"></b></span></label>
+      <label>Saldo ($) <input type="number" id="saldo" min="0" step="1000"></label>
+      <label>Nº de productos <select id="prod"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label>Tiene tarjeta <select id="card"><option value="1">Sí</option><option value="0">No</option></select></label>
+      <details>
+        <summary>Supuestos de margen y regla</summary>
+        <label>Spread sobre saldo (%) <input type="number" id="spread" step="0.1"></label>
+        <label>Comisión por producto ($) <input type="number" id="fee"></label>
+        <label>Ingreso por tarjeta ($) <input type="number" id="tarj"></label>
+        <label>Costo de servicio ($) <input type="number" id="serv"></label>
+        <label>Horizonte (años) <input type="number" id="hor" min="0.5" step="0.5"></label>
+        <label>p_mín para intervenir <input type="number" id="pmin" min="0" max="1" step="0.05"></label>
+      </details>
+      <details class="cat">
+        <summary>Catálogo: costos y efectividades</summary>
+        <label>VIP: costo / efect. <span><input type="number" id="c_vip"> <input type="number" id="e_vip" step="0.01"></span></label>
+        <label>Exoneración: costo / efect. <span><input type="number" id="c_exo"> <input type="number" id="e_exo" step="0.01"></span></label>
+        <label>Bonificación: costo / efect. <span><input type="number" id="c_bon"> <input type="number" id="e_bon" step="0.01"></span></label>
+      </details>
+    </div>
+    <div>
+      <div class="grid g3" style="gap:8px">
+        <div class="card" style="padding:10px 12px"><div class="cap" style="margin:0">Margen M</div><b id="o_m" style="font-size:20px"></b></div>
+        <div class="card" style="padding:10px 12px"><div class="cap" style="margin:0">Mejor ganancia G*</div><b id="o_g" style="font-size:20px"></b></div>
+        <div class="card" style="padding:10px 12px"><div class="cap" style="margin:0">Costo a invertir</div><b id="o_c" style="font-size:20px"></b></div>
+      </div>
+      <div class="tw" style="margin-top:10px"><table>
+        <thead><tr><th>Incentivo</th><th>Elegible</th><th class="r">Gᵢ</th></tr></thead>
+        <tbody id="o_tab"></tbody>
+      </table></div>
+      <div id="o_dec" class="decision"><div class="h"></div><div class="why"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 9 ─────────────────────────────────────────── -->
+<h2 id="app"><span class="num">9</span>Aplicación Streamlit</h2>
+<p class="lead">Una app con tres páginas que cubren exactamente las tres vistas del enunciado. Bocetos de baja fidelidad:</p>
+
+<div class="grid g3">
+  <div class="wf">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;1 · Buscador por cliente</div>
+    <div class="body">
+      <div class="tabs"><span class="on">Por ID</span><span>Cliente nuevo</span></div>
+      <div class="inp">🔎 CustomerId: 15634602</div>
+      <div class="row">
+        <div class="kpi"><b>0,72</b><span>P(fuga)</span></div>
+        <div class="kpi"><b>$4.090</b><span>Margen</span></div>
+        <div class="kpi"><b>+$925</b><span>Ganancia neta</span></div>
+      </div>
+      <div class="decision dA" style="margin:0;padding:8px 10px"><div style="font-weight:700;font-size:14px">A · Retención prioritaria</div><div style="font-size:12px">Asignar Gestor VIP + tarifa plana</div></div>
+      <div style="font-size:12px;color:var(--muted)">¿Por qué? (SHAP)</div>
+      <div class="shap">
+        <span>Edad = 51</span><div class="p" style="width:90%"></div>
+        <span>Inactivo</span><div class="p" style="width:62%"></div>
+        <span>País = Alemania</span><div class="p" style="width:40%"></div>
+        <span>2 productos</span><div class="n" style="width:30%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="wf">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;2 · Panel de cartera</div>
+    <div class="body">
+      <div class="row">
+        <div class="kpi"><b>$—M</b><span>Capital en riesgo</span></div>
+        <div class="kpi"><b>$—M</b><span>Rescatable</span></div>
+      </div>
+      <div class="row">
+        <div class="kpi"><b>$—k</b><span>Inversión</span></div>
+        <div class="kpi"><b>—%</b><span>ROI</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">Distribución de P(fuga)</div>
+      <div class="hist"><div style="height:95%"></div><div style="height:70%"></div><div style="height:48%"></div><div style="height:33%"></div><div style="height:24%"></div><div style="height:18%"></div><div class="hi" style="height:15%"></div><div class="hi" style="height:13%"></div><div class="hi" style="height:10%"></div><div class="hi" style="height:7%"></div></div>
+      <div style="font-size:12px;display:flex;gap:6px;flex-wrap:wrap"><span class="tag tA">A</span><span class="tag tB">B</span><span class="tag tC">C</span><span class="tag tV">V</span><span class="tag tD">D</span> clientes y dinero por segmento</div>
+      <div class="inp">Tabla: clientes a intervenir, ordenados por G* · exportar CSV</div>
+    </div>
+  </div>
+  <div class="wf">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;3 · Simulador de parámetros</div>
+    <div class="body">
+      <div class="sl"><span>Costo VIP</span><div class="track"><b style="left:40%"></b></div></div>
+      <div class="sl"><span>Efect. VIP</span><div class="track"><b style="left:45%"></b></div></div>
+      <div class="sl"><span>Costo bonif.</span><div class="track"><b style="left:20%"></b></div></div>
+      <div class="sl"><span>Spread</span><div class="track"><b style="left:50%"></b></div></div>
+      <div class="sl"><span>p_mín</span><div class="track"><b style="left:30%"></b></div></div>
+      <div class="row">
+        <div class="kpi"><b>—%</b><span>ROI simulado</span></div>
+        <div class="kpi"><b>Δ —</b><span>vs. escenario base</span></div>
+      </div>
+      <div class="inp">Gráfico: ROI y clientes intervenidos según el costo del incentivo</div>
+      <div class="inp">Comparación: «retener a todos» frente a «retención selectiva»</div>
+    </div>
+  </div>
+</div>
+<div class="grid g3" style="margin-top:10px;font-size:14px">
+  <div><b>Detalles clave:</b> la pestaña «Cliente nuevo» valida el formulario (rangos y categorías). Así evitamos los «errores al ingresar datos nuevos» que penaliza la rúbrica.</div>
+  <div><b>Rendimiento:</b> la cartera se puntúa una vez al arrancar (<code>st.cache_data</code>). Solo se recalcula la parte financiera, que es vectorizada y tarda milisegundos.</div>
+  <div><b>Simulador:</b> la red no se vuelve a ejecutar. Cambiar costos solo recalcula Gᵢ sobre las probabilidades ya guardadas, así que la respuesta es instantánea.</div>
+</div>
+
+<!-- 10 ─────────────────────────────────────────── -->
+<h2 id="kpi"><span class="num">10</span>Indicadores del informe ejecutivo</h2>
+<p class="lead">Las definiciones exactas de cada cifra de la plantilla, para que el informe y la app calculen lo mismo:</p>
+<div class="tw"><table>
+  <thead><tr><th>Indicador de la plantilla</th><th>Definición</th></tr></thead>
+  <tbody>
+    <tr><td>Volumen total de clientes analizados</td><td>N clientes puntuados (cartera completa o conjunto de prueba, a decidir)</td></tr>
+    <tr><td>Capital total en riesgo crítico</td><td>Σ Saldo de los clientes con p ≥ 0,65</td></tr>
+    <tr><td>Capital rescatable estimado</td><td>Σ Saldo · p · e<sub>i*</sub> de los clientes intervenidos (saldo que se espera conservar)</td></tr>
+    <tr><td>Inversión total en campañas</td><td>Σ c<sub>i*</sub> de los clientes intervenidos</td></tr>
+    <tr><td>Retorno esperado</td><td>Σ p · e<sub>i*</sub> · M de los clientes intervenidos</td></tr>
+    <tr><td>ROI</td><td>(Retorno esperado − Inversión) ÷ Inversión</td></tr>
+    <tr><td>Ahorro por salida permitida <span class="pill">extra</span></td><td>Lo que costaría retener a todos los de p ≥ 0,65 − inversión real. Mide el valor del filtro de rentabilidad.</td></tr>
+  </tbody>
+</table></div>
+<h3>Comparación de políticas <span class="pill">nuevo</span></h3>
+<p>El informe y el panel comparan tres políticas sobre el <b>conjunto de prueba</b> (clientes que el modelo no vio), usando el abandono real para medir el resultado:</p>
+<div class="tw"><table>
+  <thead><tr><th>Política</th><th>Regla</th><th>Para qué sirve</th></tr></thead>
+  <tbody>
+    <tr><td>Retener a todos</td><td>Incentivo a todo cliente con p ≥ 0,65</td><td>Lo que hace hoy el banco según el enunciado («retención indiscriminada»)</td></tr>
+    <tr><td>Umbral fijo 0,5</td><td>Incentivo de su segmento si p ≥ 0,5</td><td>Lo que el enunciado prohíbe: demuestra por qué</td></tr>
+    <tr><td><b>Selectiva (Deep Retention)</b></td><td>argmax Gᵢ &gt; 0 y p ≥ p_mín</td><td>Nuestra propuesta</td></tr>
+  </tbody>
+</table></div>
+<p class="cap">Se acompaña de una <b>curva de ganancia</b>: beneficio neto acumulado frente al % de cartera intervenida, con los clientes ordenados por G*. El pico de la curva muestra dónde dejar de gastar y es el gráfico más convincente para gerencia.</p>
+
+<p class="cap">El informe sigue la plantilla de 5 secciones del enunciado, redactado para gerencia: cifras primero, tecnicismos en un anexo. La sección 4 (operación en sucursales) incluirá el protocolo del gestor: buscar al cliente → leer la decisión y el porqué → aplicar el incentivo → registrar el resultado. Se propone reentrenar trimestralmente o cuando el ECE supere 0,05.</p>
+
+<!-- 11 ─────────────────────────────────────────── -->
+<h2 id="repo"><span class="num">11</span>Repositorio y reproducibilidad</h2>
+<div class="tree">
+<pre><code>deep-retention/
+├── README.md               ← instalación, ejecución, enlace al PDF
+├── AGENTS.md               ← reglas para agentes (Claude Code, Gemini…)
+├── CLAUDE.md · GEMINI.md   ← apuntan a AGENTS.md
+├── CONTEXT.md              ← estado, decisiones y supuestos vigentes
+├── requirements.txt        ← dependencias fijadas
+├── pyproject.toml          ← pytest + ruff
+├── data/
+│   ├── raw/Customer-Churn-Records.csv
+│   └── processed/          ← splits y cartera puntuada (generados)
+├── docs/
+│   ├── enunciado.md · propuesta.html · resumen.html
+│   └── decisiones.md       ← registro de decisiones (ADR)
+├── src/deep_retention/
+│   ├── config.py           ← rutas, semilla, columnas, supuestos $
+│   ├── data.py             ← carga, validación y split estratificado
+│   ├── preprocessing.py    ← ColumnTransformer
+│   ├── model.py            ← construir_mlp()
+│   ├── train.py            ← entrena + calibra + guarda
+│   ├── evaluate.py         ← métricas, fiabilidad, políticas
+│   ├── explain.py          ← SHAP
+│   ├── finance.py          ← margen, ganancia, decidir()
+│   └── inference.py        ← carga artefactos y predice
+├── models/                 ← modelo.keras · preprocesador.joblib
+│                             calibrador.joblib · metricas.json
+├── app/
+│   ├── Inicio.py
+│   └── pages/ 1_Buscador.py · 2_Cartera.py · 3_Simulador.py
+├── notebooks/01_exploracion.ipynb
+├── reports/figures/ · informe_ejecutivo.pdf
+└── tests/ test_finance.py · test_data.py</code></pre>
+<div>
+  <h3 style="margin-top:0">Separación entrenamiento / inferencia</h3>
+  <p><code>train.py</code> es el único módulo que entrena. Escribe los cuatro archivos de <code>models/</code>. La app solo importa <code>inference.py</code> y <code>finance.py</code>, de modo que nunca vuelve a entrenar.</p>
+  <h3>Ejecución desde cero (README)</h3>
+<pre><code>pip install -r requirements.txt
+pip install -e .
+python -m deep_retention.train   # ~1 min en CPU
+pytest
+streamlit run app/Inicio.py</code></pre>
+  <h3>Calidad</h3>
+  <ul style="margin:0;padding-left:20px">
+    <li>Pruebas unitarias del motor financiero con los 5 ejemplos de la sección 7 (ya escritas).</li>
+    <li>Prueba de datos: falla si <code>Complain</code> llega a la matriz del modelo.</li>
+    <li>Rutas relativas a la raíz del proyecto (sin rutas locales rotas).</li>
+    <li>Semillas fijadas y versiones de las librerías fijadas.</li>
+  </ul>
+</div>
+</div>
+
+<!-- 12 ─────────────────────────────────────────── -->
+<h2 id="plan"><span class="num">12</span>Plan de trabajo</h2>
+<p class="lead">Plan orientativo de 4 semanas. Se ajustará cuando conozcamos la fecha de entrega. <b>Ya hecho (semana 0):</b> EDA preliminar, líneas base y estructura del repositorio con el motor financiero probado.</p>
+<div class="card">
+  <div class="gantt">
+    <div></div><div class="hd">Semana 1</div><div class="hd">Semana 2</div><div class="hd">Semana 3</div><div class="hd">Semana 4</div>
+    <div>Datos, EDA y modelo de margen</div><div class="bar c1" style="grid-column:2/3">exploración</div><div></div><div></div><div></div>
+    <div>Red neuronal + calibración</div><div class="bar c2" style="grid-column:2/4">MLP · métricas · Platt</div><div></div><div></div>
+    <div>Motor financiero + pruebas</div><div></div><div class="bar c3" style="grid-column:3/4">finance.py</div><div></div><div></div>
+    <div>App Streamlit (3 vistas)</div><div></div><div class="bar c4" style="grid-column:3/5">buscador · panel · simulador</div><div></div>
+    <div>SHAP + informe ejecutivo</div><div></div><div></div><div class="bar c5" style="grid-column:4/6">SHAP · PDF</div>
+    <div>Repo, README, ensayo final</div><div></div><div></div><div></div><div class="bar c6" style="grid-column:5/6">entrega</div>
+  </div>
+</div>
+<div class="grid g4" style="margin-top:12px;font-size:14px">
+  <div class="card"><b>Hito 1</b><br>Modelo calibrado con métricas en <code>metricas.json</code></div>
+  <div class="card"><b>Hito 2</b><br>Motor financiero que pasa las pruebas</div>
+  <div class="card"><b>Hito 3</b><br>App con las 3 vistas funcionando</div>
+  <div class="card"><b>Hito 4</b><br>PDF enlazado en el README y repositorio verificado desde cero</div>
+</div>
+
+<!-- 13 ─────────────────────────────────────────── -->
+<h2 id="rub"><span class="num">13</span>Cobertura de la rúbrica</h2>
+<div class="tw"><table>
+  <thead><tr><th>Criterio</th><th class="r">Peso</th><th>Qué exige el nivel «Excelente»</th><th>Cómo lo cubre esta propuesta</th></tr></thead>
+  <tbody>
+    <tr><td><b>1 · Red neuronal</b></td><td class="r">30 %</td><td>MLP, escalado, one‑hot, Dropout/Early Stopping, desbalance, sin fuga de datos</td><td>Secciones 2–5: exclusión de <code>Complain</code> con prueba automática, split antes del ajuste, BatchNorm + Dropout, Early Stopping, <code>class_weight</code>, calibración y línea base</td></tr>
+    <tr><td><b>2 · Lógica financiera</b></td><td class="r">25 %</td><td>Ecuación de ganancia neta formal; retener solo si es rentable tras el costo</td><td>Secciones 7 y 10: Gᵢ por incentivo, argmax, G* &gt; 0, modelo de margen explícito y comparación de políticas</td></tr>
+    <tr><td><b>3 · Aplicación</b></td><td class="r">20 %</td><td>Consulta individual, panel consolidado y simulador de costos</td><td>Sección 9: 3 páginas, formulario validado para clientes nuevos y simulador instantáneo</td></tr>
+    <tr><td><b>4 · Informe + explicabilidad</b></td><td class="r">15 %</td><td>ROI, balance salvado, SHAP y enfoque gerencial</td><td>Secciones 6 y 10: KPI definidos con fórmula, SHAP global e individual y plantilla completa</td></tr>
+    <tr><td><b>5 · Código</b></td><td class="r">10 %</td><td>Modular, inferencia separada, <code>requirements.txt</code> y pesos guardados</td><td>Sección 11: estructura <code>src/</code>, <code>models/</code> versionado y pruebas unitarias</td></tr>
+  </tbody>
+</table></div>
+
+<!-- 14 ─────────────────────────────────────────── -->
+<h2 id="riesgos"><span class="num">14</span>Riesgos, supuestos y decisiones pendientes</h2>
+<div class="grid g2">
+  <div class="tw"><table>
+    <thead><tr><th>Riesgo / supuesto</th><th>Mitigación</th></tr></thead>
+    <tbody>
+      <tr><td>Margen, costos y efectividades son supuestos, no datos reales</td><td>Se declaran en el informe, se centralizan en <code>config.py</code> y se analiza la sensibilidad con el simulador</td></tr>
+      <tr><td>Los pesos de clase distorsionan la probabilidad</td><td>Calibración de Platt y control con ECE/Brier</td></tr>
+      <tr><td>Fuga de datos por <code>Complain</code> (ROC‑AUC 0,999 si se incluye)</td><td>Se elimina en <code>data.py</code>, una prueba lo vigila y el informe lo explica como hallazgo</td></tr>
+      <tr><td>La red no alcanza al gradient boosting (0,87)</td><td>Se reporta con honestidad. El enunciado exige una red, y el valor está en la cadena completa. Ajustar el ancho y el dropout antes de cambiar la arquitectura</td></tr>
+      <tr><td>Sesgo por género o país</td><td>Comparar el modelo con y sin <code>Gender</code> y revisar el AUC por grupo. Se comenta en el informe</td></tr>
+      <tr><td>SHAP lento en vivo</td><td>Precalcular para la cartera y usar un fondo reducido (k‑means 100)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card">
+    <b>Decisiones pendientes</b>
+    <ol style="margin:8px 0 0;padding-left:20px">
+      <li><s>Dataset</s>: resuelto, se usa <code>Customer-Churn-Records.csv</code>.</li>
+      <li><b>Fecha de entrega</b> y tamaño del equipo, para ajustar el plan.</li>
+      <li><b>Valores financieros:</b> ¿aceptamos los supuestos de la sección 2 o el profesor da cifras?</li>
+      <li><b>Columnas extra:</b> ¿mostramos <code>Satisfaction Score</code> y <code>Card Type</code> en el buscador como contexto, aunque no entren al modelo?</li>
+      <li><b>Demo pública:</b> ¿publicamos la app en Streamlit Community Cloud y la enlazamos en el README?</li>
+    </ol>
+  </div>
+</div>
+
+<footer>Deep Retention · Propuesta técnica v2 basada en la especificación «Sistema de Retención Selectiva de Clientes». Las cifras de EDA y de las líneas base se midieron sobre <code>Customer-Churn-Records.csv</code> (28‑11‑2026). Las de los ejemplos financieros son ilustrativas y dependen de los supuestos documentados.</footer>
+</main>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const fmt = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("es-ES", {useGrouping: "always", minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const base = {spread: 2.5, fee: 60, tarj: 90, serv: 120, hor: 1, pmin: 0.30,
+                c_vip: 400, e_vip: 0.45, c_exo: 150, e_exo: 0.28, c_bon: 50, e_bon: 0.20};
+  const presets = {
+    1: {p: 0.72, saldo: 160000, prod: 2, card: 1},
+    2: {p: 0.70, saldo: 60000, prod: 1, card: 1},
+    3: {p: 0.81, saldo: 0, prod: 1, card: 0},
+    4: {p: 0.78, saldo: 8000, prod: 1, card: 0},
+    5: {p: 0.12, saldo: 150000, prod: 3, card: 1},
+  };
+  function load(obj){ for (const k in obj) $(k).value = obj[k]; calc(); }
+  function num(id){ return parseFloat($(id).value) || 0; }
+
+  function calc(){
+    const p = num("p"), saldo = num("saldo"), prod = num("prod"), card = num("card");
+    $("pv").textContent = " " + p.toFixed(2);
+    const M = num("hor") * (num("spread") / 100 * saldo + num("fee") * prod + num("tarj") * card - num("serv"));
+    const cat = [
+      {id: "vip", n: "Gestor VIP + tarifa plana", c: num("c_vip"), e: num("e_vip"), ok: saldo >= 150000},
+      {id: "exo", n: "Exoneración de comisiones", c: num("c_exo"), e: num("e_exo"), ok: saldo >= 25000 && saldo < 150000},
+      {id: "bon", n: "Bonificación transaccional", c: num("c_bon"), e: num("e_bon"), ok: true},
+    ];
+    let best = null;
+    cat.forEach(i => {
+      i.g = (i.ok && M > 0) ? p * i.e * M - i.c : null;
+      if (i.g !== null && (best === null || i.g > best.g)) best = i;
+    });
+    $("o_tab").innerHTML = cat.map(i =>
+      `<tr class="${best && i === best ? "best" : ""}"><td>${i.n}</td><td>${i.ok ? (M > 0 ? "sí" : "margen ≤ 0") : "no"}</td>` +
+      `<td class="r ${i.g === null ? "" : (i.g > 0 ? "pos" : "neg")}">${i.g === null ? "—" : fmt(i.g)}</td></tr>`).join("");
+    $("o_m").textContent = fmt(M);
+    $("o_m").className = M > 0 ? "pos" : "neg";
+    $("o_g").textContent = best ? fmt(best.g) : "—";
+    $("o_g").className = best ? (best.g > 0 ? "pos" : "neg") : "";
+
+    const pmin = num("pmin");
+    let cls, h, why, cost = 0;
+    if (M <= 0) {
+      cls = "dC"; h = "C · Salida Permitida"; why = "El cliente es deficitario (margen ≤ 0): no se autoriza ningún gasto de fidelización.";
+    } else if (best && best.g > 0 && p >= pmin) {
+      cost = best.c;
+      cls = best.id === "vip" ? "dA" : "dB";
+      h = (best.id === "vip" ? "A · Retención prioritaria" : "B · Retención automatizada") + " · " + best.n;
+      why = `Ganancia neta esperada ${fmt(best.g)} > 0 con el incentivo de mayor rendimiento.`;
+    } else if (best && best.g > 0 && p < pmin) {
+      cls = "dD"; h = "D · Estable";
+      why = `La fórmula da ${fmt(best.g)}, pero p = ${p.toFixed(2)} < p_mín = ${pmin.toFixed(2)}: mantenimiento ordinario.`;
+    } else if (p >= 0.65) {
+      cls = "dC"; h = "C · Salida Permitida"; why = "Riesgo alto, pero ningún incentivo recupera su costo: retenerlo destruiría valor.";
+    } else if (p < 0.30) {
+      cls = "dD"; h = "D · Estable"; why = "Riesgo bajo y sin incentivo rentable: mantenimiento ordinario.";
+    } else {
+      cls = "dV"; h = "V · Vigilancia"; why = "Riesgo intermedio sin incentivo rentable: sin gasto; se revisa en la próxima actualización.";
+    }
+    $("o_c").textContent = fmt(cost);
+    const d = $("o_dec");
+    d.className = "decision " + cls;
+    d.querySelector(".h").textContent = h;
+    d.querySelector(".why").textContent = why;
+  }
+
+  document.querySelectorAll(".calc input, .calc select").forEach(el => el.addEventListener("input", calc));
+  document.querySelectorAll(".calc button[data-p]").forEach(b => b.addEventListener("click", () => load(presets[b.dataset.p])));
+  for (const k in base) $(k).value = base[k];
+  load(presets[1]);
+})();
+</script>
+</body>
+</html>

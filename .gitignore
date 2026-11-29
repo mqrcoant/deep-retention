@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Generados (se regeneran con train.py)
+data/processed/*
+!data/processed/.gitkeep
+
+# models/ SÍ se versiona: la rúbrica exige los pesos guardados.
+
+# Streamlit / SO / IDE
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

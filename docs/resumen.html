@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Retention · Resumen</title>
+<style>
+:root{
+  --bg:#f7f7f5; --card:#ffffff; --ink:#1d1f23; --muted:#5d636e; --line:#e3e4e8;
+  --accent:#2f5bd3; --accent-soft:#e8eefc; --ok:#1f8a5b; --ok-soft:#e3f4ec; --warn:#b4570c; --warn-soft:#fcefe2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15171b; --card:#1d2026; --ink:#e9eaee; --muted:#a2a8b4; --line:#2e323a;
+    --accent:#8aa8ff; --accent-soft:#232c45; --ok:#5fcf9a; --ok-soft:#1c3328; --warn:#f0a86a; --warn-soft:#3a2a1c;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:26px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.lead{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card b{display:block;margin-bottom:2px}
+.card span{color:var(--muted);font-size:14px}
+.formula{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center;font-size:16px}
+.formula code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px}
+.formula .rule{margin-top:8px;color:var(--muted);font-size:14px}
+.formula .rule strong{color:var(--ok)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:680px){.cols{grid-template-columns:1fr}}
+ol,ul{margin:0;padding-left:20px}
+li{margin:3px 0}
+.bar{display:grid;grid-template-columns:1fr 46px;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.bar .track{background:var(--line);border-radius:6px;height:22px;position:relative;overflow:hidden}
+.bar .fill{background:var(--accent);height:100%;border-radius:6px}
+.bar .lbl{position:absolute;left:8px;top:2px;color:#fff;font-weight:600;font-size:13px;white-space:nowrap}
+.bar .pct{text-align:right;font-weight:700}
+.note{background:var(--warn-soft);border-radius:10px;padding:12px 14px;font-size:14px}
+.note b{color:var(--warn)}
+footer{color:var(--muted);font-size:12.5px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Deep Retention — Resumen del encargo</h1>
+  <p class="sub">Proyecto universitario de IA · Retención selectiva de clientes bancarios con redes neuronales</p>
+
+  <div class="lead">
+    <strong>En una frase:</strong> entrenar una red neuronal que estime la probabilidad de que cada cliente abandone el banco,
+    y construir una aplicación que <em>solo</em> recomiende gastar en retenerlo cuando la ganancia esperada supere el costo del incentivo.
+  </div>
+
+  <h2>Qué se pide</h2>
+  <div class="grid">
+    <div class="card"><b>1 · Red neuronal (MLP)</b><span>Probabilidad de fuga 0.00–1.00 por cliente, con escalado, one‑hot, pesos de clase, Dropout, Early Stopping y calibración.</span></div>
+    <div class="card"><b>2 · Filtro de rentabilidad</b><span>Cruzar la probabilidad con el margen del cliente. Si es deficitario → «Salida Permitida», sin gasto.</span></div>
+    <div class="card"><b>3 · Catálogo de acciones</b><span>Gestor VIP, exoneración de comisiones o bonificación, según perfil y costo.</span></div>
+    <div class="card"><b>4 · App interactiva</b><span>Buscador por cliente · Panel de cartera · Simulador de costos (Streamlit o Gradio).</span></div>
+  </div>
+
+  <h2>La regla de negocio (obligatoria)</h2>
+  <div class="formula">
+    <code>Ganancia Neta Esperada = (P(fuga) × Efectividad del incentivo × Margen del cliente) − Costo del incentivo</code>
+    <div class="rule">Se actúa <strong>solo si la ganancia es &gt; 0</strong>. Prohibido usar el umbral fijo de 0.5.</div>
+  </div>
+
+  <h2>Lo que ya sabemos de los datos</h2>
+  <div class="grid">
+    <div class="card"><b>10.000 clientes · 20,4 % abandona</b><span>Customer-Churn-Records.csv: Francia, Alemania y España. Sin nulos ni duplicados.</span></div>
+    <div class="card" style="border-color:var(--warn)"><b style="color:var(--warn)">⚠ Complain = fuga de datos</b><span>El 99,5 % de quienes se quejan abandonan. Con esa columna el AUC sale 0,999: se excluye del modelo.</span></div>
+    <div class="card"><b>Señales reales</b><span>Nº de productos (3–4 → 83–100 % de fuga), edad 51–60 (56 %), Alemania (32 %) y miembro inactivo.</span></div>
+    <div class="card"><b>Listón del modelo</b><span>Regresión logística 0,76 · gradient boosting 0,87 de ROC‑AUC. La red debe llegar a ≥ 0,85.</span></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Qué hay que entregar</h2>
+      <ul>
+        <li>Repositorio de <b>GitHub</b> con <code>README.md</code></li>
+        <li>El README enlaza el <b>informe ejecutivo en PDF</b> (plantilla de 5 secciones)</li>
+        <li>Código modular: <b>entrenamiento separado de inferencia</b></li>
+        <li><code>requirements.txt</code> y <b>pesos del modelo guardados</b></li>
+        <li>App funcional con las <b>3 vistas</b></li>
+        <li>Explicabilidad con <b>SHAP</b> y cálculo de <b>ROI</b></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Cómo se evalúa</h2>
+      <div class="bar"><div class="track"><div class="fill" style="width:100%"></div><span class="lbl">Red neuronal y entrenamiento</span></div><div class="pct">30%</div></div>
+      <div class="bar"><div class="track"><div class="fill" style="width:83%"></div><span class="lbl">Lógica financiera</span></div><div class="pct">25%</div></div>
+      <div class="bar"><div class="track"><div class="fill" style="width:67%"></div><span class="lbl">Aplicación</span></div><div class="pct">20%</div></div>
+      <div class="bar"><div class="track"><div class="fill" style="width:50%"></div><span class="lbl">Informe + SHAP</span></div><div class="pct">15%</div></div>
+      <div class="bar"><div class="track"><div class="fill" style="width:33%"></div><span class="lbl">Código</span></div><div class="pct">10%</div></div>
+    </div>
+  </div>
+
+  <h2>Qué tenemos que hacer</h2>
+  <ol>
+    <li><b>Datos:</b> EDA completo en el notebook, excluir <code>Complain</code> y fijar el modelo de margen del cliente.</li>
+    <li><b>Modelo:</b> preprocesar, entrenar el MLP, calibrar las probabilidades y medir ROC‑AUC, PR‑AUC y calibración.</li>
+    <li><b>Motor financiero:</b> programar la fórmula y elegir, por cliente, el incentivo con mayor ganancia neta.</li>
+    <li><b>App:</b> construir las 3 vistas en Streamlit conectadas al modelo exportado.</li>
+    <li><b>Informe:</b> rellenar la plantilla ejecutiva (ROI, capital en riesgo, SHAP) y exportarla a PDF.</li>
+    <li><b>Repositorio:</b> <span style="color:var(--ok)">estructura base lista</span>. Falta completar los módulos, el README final y los pesos, y comprobar que se ejecuta desde cero.</li>
+  </ol>
+
+  <h2>Puntos abiertos</h2>
+  <div class="note">
+    <b>Sigue sin definirse:</b> los márgenes por cliente, los costos y efectividades de los incentivos, la fecha de entrega y el tamaño del equipo.
+    La propuesta v2 fija supuestos razonables y editables (margen = 2,5 % del saldo + $60/producto + $90/tarjeta − $120; VIP desde $150.000).
+    El dataset ya está resuelto.
+  </div>
+
+  <footer>Fuente: especificación «Sistema Deep Retention» · Resumen v2 actualizado el 28‑11‑2026 con el EDA preliminar</footer>
+</main>
+</body>
+</html>
