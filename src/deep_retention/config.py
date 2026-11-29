@@ -42,6 +42,17 @@ BIN_COLS = ["HasCrCard", "IsActiveMember", "saldo_cero"]  # saldo_cero se deriva
 CAT_COLS = ["Geography", "Gender", "NumOfProducts"]  # NumOfProducts: efecto en U
 FEATURE_COLS = NUM_COLS + BIN_COLS + CAT_COLS
 
+# Dominio de entrada para clientes nuevos; saldo_cero siempre se deriva de Balance.
+CLIENTE_CATEGORIAS = {
+    "Geography": ("France", "Germany", "Spain"),
+    "Gender": ("Female", "Male"),
+    "NumOfProducts": (1, 2, 3, 4),
+    "HasCrCard": (0, 1),
+    "IsActiveMember": (0, 1),
+}
+CLIENTE_ENTEROS = ("CreditScore", "Age", "Tenure", "NumOfProducts")
+CLIENTE_POSITIVOS = ("CreditScore", "Age")
+
 EXPECTED_RAW_COLS = [
     "RowNumber", "CustomerId", "Surname", "CreditScore", "Geography", "Gender",
     "Age", "Tenure", "Balance", "NumOfProducts", "HasCrCard", "IsActiveMember",

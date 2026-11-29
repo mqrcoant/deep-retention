@@ -1,0 +1,51 @@
+{
+  "entrenamiento": {
+    "semilla": 42,
+    "filas": {
+      "train": 7000,
+      "val": 1500,
+      "test": 1500
+    },
+    "columnas_modelo": [
+      "CreditScore",
+      "Age",
+      "Tenure",
+      "Balance",
+      "EstimatedSalary",
+      "HasCrCard",
+      "IsActiveMember",
+      "saldo_cero",
+      "Geography",
+      "Gender",
+      "NumOfProducts"
+    ],
+    "n_entradas": 17,
+    "epocas": 50,
+    "mejor_epoca": 35,
+    "pr_auc_definicion": "average_precision"
+  },
+  "red": {
+    "roc_auc": 0.8617625162851293,
+    "pr_auc": 0.6996338057718638,
+    "brier": 0.1456755736608535,
+    "ece": 0.16911297019741808
+  },
+  "red_calibrada": {
+    "roc_auc": 0.8617625162851293,
+    "pr_auc": 0.6996338057718638,
+    "brier": 0.10284935606076412,
+    "ece": 0.022786395155579058
+  },
+  "regresion_logistica": {
+    "roc_auc": 0.8457291906153862,
+    "pr_auc": 0.6281800219827713,
+    "brier": 0.11378198234397431,
+    "ece": 0.0132475490645596
+  },
+  "hist_gradient_boosting": {
+    "roc_auc": 0.8620115829693128,
+    "pr_auc": 0.6932648337782882,
+    "brier": 0.10506946816488093,
+    "ece": 0.027741066072813625
+  }
+}
