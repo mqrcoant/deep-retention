@@ -3,8 +3,8 @@
 import pandas as pd
 import pytest
 
-from deep_retention.config import DecisionRules, FinanceConfig
-from deep_retention.finance import decidir, kpis_cartera, margen
+from deep_retention.config import DecisionRules, FinanceConfig, Incentive
+from deep_retention.finance import decidir, incentivo_por_saldo, kpis_cartera, margen
 
 EJEMPLOS = pd.DataFrame(
     {
@@ -70,3 +70,53 @@ def test_kpis(dec):
     assert k["inversion"] == pytest.approx(450.0)
     assert k["clientes_criticos"] == 4
     assert k["capital_riesgo_critico"] == pytest.approx(228_000)
+
+
+def test_incentivo_por_saldo_respeta_prioridad_y_elegibilidad():
+    assert incentivo_por_saldo([0, 24_999, 25_000, 149_999, 150_000]).tolist() == [
+        "bon", "bon", "exo", "exo", "vip",
+    ]
+    cfg = FinanceConfig(catalogo=(Incentive("x", "Sin opción", 20, 0.2, saldo_min=100),))
+    assert incentivo_por_saldo([0, 100], cfg).tolist() == [None, "x"]
+    assert incentivo_por_saldo([]).size == 0
+
+
+def test_ahorro_por_no_retener_no_negativo_y_diferencia_puede_ser_negativa(dec):
+    k = kpis_cartera(EJEMPLOS, dec)
+    assert k["ahorro_por_no_retener"] == 50
+    assert k["ahorro_por_no_retener"] >= 0
+    assert "ahorro_salida_permitida" not in k
+    df = EJEMPLOS.assign(p_fuga=0.4)
+    k = kpis_cartera(df, decidir(df))
+    assert k["ahorro_por_no_retener"] == 50
+    assert k["diferencia_vs_criticos"] < 0
+    assert (dec.loc[dec.margen <= 0, "costo"] == 0).all()
+
+
+def test_segmento_c_causas_disjuntas_incluye_margen_cero_y_bajo_riesgo():
+    df = pd.DataFrame({
+        "Balance": [1000, 2400, 8000, 160_000], "NumOfProducts": [1] * 4,
+        "HasCrCard": [0] * 4, "p_fuga": [0.1, 0.8, 0.78, 0.72],
+    }, index=[7, 7, 9, 2])
+    dec = decidir(df)
+    assert dec.margen.iloc[1] == 0
+    k = kpis_cartera(df, dec)
+    assert k["clientes_segmento_c"] == 3
+    assert k["clientes_c_margen_no_positivo"] == 2
+    assert k["clientes_c_sin_incentivo_rentable"] == 1
+    assert k["capital_c_margen_no_positivo"] == 3400
+    assert k["capital_c_sin_incentivo_rentable"] == 8000
+    assert k["capital_segmento_c"] == 11400
+    assert k["ahorro_por_no_retener"] == 100
+
+
+def test_ahorro_sin_deficitarios_sin_elegibles_y_vacio():
+    for df in [EJEMPLOS.iloc[:0], EJEMPLOS.iloc[[0, 1, 4]]]:
+        k = kpis_cartera(df, decidir(df))
+        assert k["ahorro_por_no_retener"] == 0
+        assert k["clientes_segmento_c"] == 0
+        assert k["capital_segmento_c"] == 0
+    cfg = FinanceConfig(catalogo=(Incentive("x", "Fuera", 20, 0.2, saldo_min=1_000_000),))
+    assert kpis_cartera(EJEMPLOS, decidir(EJEMPLOS, cfg=cfg), cfg=cfg)[
+        "ahorro_por_no_retener"
+    ] == 0

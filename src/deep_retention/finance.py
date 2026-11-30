@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike, NDArray
 
 from .config import DEFAULT_FINANCE, FinanceConfig, MarginAssumptions
 
@@ -37,6 +38,22 @@ def margen(saldo, n_productos, tiene_tarjeta, sup: MarginAssumptions | None = No
 def ganancia_esperada(p, m, costo: float, efectividad: float):
     """Ganancia neta esperada de aplicar un incentivo: p·e·M − c."""
     return np.asarray(p, dtype=float) * efectividad * np.asarray(m, dtype=float) - costo
+
+
+def incentivo_por_saldo(
+    saldo: ArrayLike, cfg: FinanceConfig = DEFAULT_FINANCE,
+) -> NDArray[np.object_]:
+    """Primer incentivo elegible del catálogo por saldo, sin mirar riesgo ni margen.
+
+    Devuelve None donde no hay elegibilidad; nunca aplica un incentivo fuera de dominio.
+    El orden del catálogo determina la prioridad de la política indiscriminada.
+    """
+    saldo = np.asarray(saldo, dtype=float)
+    ids = np.full(saldo.shape, None, dtype=object)
+    for inc in cfg.catalogo:
+        elegible = pd.isna(ids) & (saldo >= inc.saldo_min) & (saldo < inc.saldo_max)
+        ids[elegible] = inc.id
+    return ids
 
 
 def decidir(
@@ -98,7 +115,15 @@ def kpis_cartera(
     p_col: str = "p_fuga",
     cfg: FinanceConfig = DEFAULT_FINANCE,
 ) -> dict[str, float]:
-    """Indicadores del informe ejecutivo (propuesta §10)."""
+    """Indicadores del informe ejecutivo (propuesta §10 y Hito 2.1).
+
+    ahorro_por_no_retener suma el costo indiscriminado en M ≤ 0, que la selectiva
+    nunca paga (≥ 0 con los costos del catálogo). diferencia_vs_criticos conserva
+    costo de intervenir críticos menos inversión selectiva: puede ser negativa
+    y NO es un ahorro. El segmento C se divide sin solapamientos: primero M ≤ 0,
+    luego M > 0 y p ≥ p_high sin intervención; los primeros no dependen del riesgo.
+    df y dec deben corresponder a las mismas filas, en el mismo orden.
+    """
     p = df[p_col].to_numpy(dtype=float)
     saldo = df["Balance"].to_numpy(dtype=float)
     intervenido = dec["incentivo_id"].notna().to_numpy()
@@ -109,13 +134,13 @@ def kpis_cartera(
     inversion = float(dec["costo"].sum())
     retorno = float((p * efect * dec["margen"].to_numpy())[intervenido].sum())
 
-    # "Retener a todos": mejor incentivo elegible (o bonificación) a cada crítico
-    costo_todos = float(
-        sum(
-            next((i.costo for i in cfg.catalogo if i.elegible(s)), cfg.catalogo[-1].costo)
-            for s in saldo[critico]
-        )
-    )
+    costos_base = pd.Series(incentivo_por_saldo(saldo, cfg)).map(
+        {inc.id: inc.costo for inc in cfg.catalogo}
+    ).fillna(0).to_numpy()
+    segmento_c = dec["segmento"].to_numpy() == "C"
+    no_positivo = dec["margen"].to_numpy() <= 0
+    c_margen = segmento_c & no_positivo
+    c_riesgo = segmento_c & ~no_positivo & critico & ~intervenido
     return {
         "clientes_analizados": int(len(df)),
         "clientes_criticos": int(critico.sum()),
@@ -125,5 +150,33 @@ def kpis_cartera(
         "inversion": inversion,
         "retorno_esperado": retorno,
         "roi": (retorno - inversion) / inversion if inversion > 0 else float("nan"),
-        "ahorro_salida_permitida": costo_todos - inversion,
+        "ahorro_por_no_retener": float(costos_base[no_positivo].sum()),
+        "diferencia_vs_criticos": float(costos_base[critico].sum()) - inversion,
+        "clientes_segmento_c": int(segmento_c.sum()),
+        "capital_segmento_c": float(saldo[segmento_c].sum()),
+        "clientes_c_margen_no_positivo": int(c_margen.sum()),
+        "capital_c_margen_no_positivo": float(saldo[c_margen].sum()),
+        "clientes_c_sin_incentivo_rentable": int(c_riesgo.sum()),
+        "capital_c_sin_incentivo_rentable": float(saldo[c_riesgo].sum()),
     }
+
+
+def recortar_presupuesto(dec: pd.DataFrame, presupuesto: float) -> pd.Series:
+    """Selecciona un prefijo de intervenciones por G* descendente bajo un límite común.
+
+    Requiere incentivo_id, costo y ganancia_neta. No usa Exited. Empates estables;
+    no divide incentivos ni salta clientes: se detiene ante el primero que no cabe.
+    No resuelve una mochila óptima. Devuelve una máscara alineada por posición e índice,
+    incluso con índices repetidos. Admite incentivos gratuitos y ninguna intervención.
+    """
+    if not np.isfinite(presupuesto) or presupuesto < 0:
+        raise ValueError("El presupuesto debe ser finito y no negativo.")
+    costos = dec["costo"].to_numpy(dtype=float)
+    if not np.isfinite(costos).all() or (costos < 0).any():
+        raise ValueError("Los costos deben ser finitos y no negativos.")
+    posiciones = np.flatnonzero(dec["incentivo_id"].notna().to_numpy())
+    orden = pd.Series(dec["ganancia_neta"].to_numpy()[posiciones], index=posiciones)
+    orden = orden.sort_values(ascending=False, kind="stable", na_position="last").index.to_numpy()
+    elegidos = np.zeros(len(dec), dtype=bool)
+    elegidos[orden[np.cumsum(costos[orden]) <= presupuesto]] = True
+    return pd.Series(elegidos, index=dec.index, name="intervenir")

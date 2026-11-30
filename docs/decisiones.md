@@ -62,3 +62,71 @@ incluyendo p=1 en el último bin. Exigir ambas clases para ROC-AUC y rechazar en
 son legibles para formularios. `metricas.json` incluye la definición de PR-AUC y metadatos del
 entrenamiento. Tras reentrenar en otro proceso, reiniciar la app o ejecutar
 `cargar_artefactos.cache_clear()` para renovar la caché. No cambian los supuestos financieros.
+
+## ADR‑008 · Evaluación de políticas y curva de ganancia · 2026‑11‑29 · Aceptada
+**Contexto.** La propuesta §10 pide comparar políticas usando el abandono real de test.
+El CSV no contiene campañas ni rescates observados; solo se conocen Exited y las
+efectividades financieras supuestas. «Retener a todos» se refiere a los críticos.
+**Decisión.** Evaluar las mismas 1.500 filas de test con el modelo y calibrador guardados.
+Las bases intervienen con p ≥ p_high (todos los críticos) o p ≥ UMBRAL_BASE (0,5, únicamente
+comparación). Asignan el primer incentivo elegible por saldo del catálogo en su orden
+VIP → exoneración → bonificación, coherente con el costo base de `kpis_cartera()`, sin
+filtrar por margen o ganancia. Sin incentivo elegible no se paga. Selectiva usa `decidir()`.
+Calcular por separado Σ(p·e·M−c) y Σ(Exited·e·M−c) sobre intervenciones; no actuar aporta cero.
+Reportar inversión, retornos, beneficios netos y ROI (indefinido sin inversión).
+Las curvas incluyen el origen y un paso por intervención, ordenando por G* esperado de
+`decidir()`, con empates estables; clientes con M ≤ 0 y sin G* quedan al final de las bases.
+El eje horizontal es el porcentaje de toda la cartera intervenida. Mostrar también el
+resultado retrospectivo acumulado: puede bajar cuando se paga por un cliente que se quedó.
+Ni Exited ni el pico retrospectivo intervienen en selección, orden o ajuste de reglas.
+Guardar JSON, CSV y PNG con `python -m deep_retention.evaluate`, sin reentrenar.
+**Consecuencias.** La selectiva supera a todos los críticos en beneficio neto esperado y
+retrospectivo en este test con los supuestos originales; invierte más y su ROI es menor
+que el de todos los críticos. No se garantiza ganar en cualquier cartera ni se afirma
+un efecto causal demostrado. La comparación no supone presupuesto idéntico entre políticas.
+`ahorro_salida_permitida` compara costos contra críticos y puede ser negativo, aunque el
+beneficio aumente. Los supuestos financieros originales permanecen vigentes.
+
+## ADR‑009 · Correcciones de comparación de políticas (Hito 2.1) · 2026‑11‑29 · Aceptada
+**Contexto.** La base de críticos no representa intervenir a toda la cartera y la antigua
+etiqueta de ahorro podía ser negativa. Se necesita un cero verdadero, causas del segmento C
+y ROI marginal para explicar por qué puede convenir aumentar inversión aunque baje el ROI medio.
+**Decisión.** Ampliar ADR‑008 a cinco políticas: indiscriminada aplica el primer incentivo
+elegible a todas las filas, sin filtrar por riesgo ni margen; sin intervención aporta cero.
+Compartir `incentivo_por_saldo()` entre las bases y los KPIs para mantener la misma prioridad
+y no pagar si no existe incentivo elegible. Reemplazar `ahorro_salida_permitida` por
+`ahorro_por_no_retener` (costos indiscriminados en M ≤ 0); conservar la antigua comparación
+de gasto como `diferencia_vs_criticos`, que puede ser negativa y no es un ahorro.
+Desglosar C en M ≤ 0 y, sin solapamiento, M > 0 con riesgo crítico sin intervención rentable,
+con clientes y Balance de cada causa y del total. Publicar estos KPIs en el JSON de test.
+Ordenar la comparación por inversión creciente, estable ante empates. Añadir política anterior,
+delta de inversión y ROI marginal esperado y retrospectivo: delta beneficio neto / delta inversión.
+ROI promedio sin gasto y marginal sin incremento de gasto son None en Python y null en JSON.
+**Consecuencias.** No se usa Exited para seleccionar u ordenar clientes, solo para medir
+beneficio retrospectivo. Los marginales comparan políticas completas, no necesariamente
+carteras anidadas. Un marginal positivo menor que el promedio reduce el ROI medio pero aumenta
+el neto, compatible con G > 0 sin restricción presupuestaria; no se presume marginal positivo
+en todas las transiciones. Se preservan el modelo, las efectividades y todos los umbrales.
+En test: ahorro por no retener $7.950, segmento C 187 = 159 por margen + 28 por riesgo,
+capital $0 en ambas causas, y ventaja retrospectiva selectiva frente a indiscriminada $80.078,90.
+
+## ADR‑010 · App, caché y comparación con presupuesto · 2026‑11‑29 · Aceptada
+**Contexto.** El Hito 3 necesita tres vistas operativas, simulación instantánea y una comparación
+de políticas con techo común de inversión, además de la comparación sin restricción del Hito 2.1.
+**Decisión.** La app consume config, inference y finance/evaluate; nunca importa train. Exponer
+en inference la cartera validada con la marca es_test derivada del split original. Cartera y
+Simulador muestran test por defecto y permiten cartera completa solo como exploración.
+Compartir modelo con st.cache_resource y probabilidades con st.cache_data, invalidando por
+mtime/tamaño de archivos; comprobar archivos ausentes antes de consultar caché.
+El formulario usa validar_cliente y predicciones individuales cacheadas. El simulador construye
+un FinanceConfig nuevo conservando horizonte, elegibilidad y bandas de riesgo; sliders no vuelven
+a inferir. Rangos UI en config; p_min no supera p_high, para preservar las dos causas del segmento C.
+Para presupuesto, aplicar a cada política el mismo límite: ordenar intervenciones por G*, con
+empates estables, y tomar el prefijo que cabe sin dividir ni saltar clientes. Mostrar gasto real
+y presupuesto no utilizado. No usar Exited para seleccionar ni ordenar. La comparación de
+beneficios retrospectivos continúa bajo efectividades supuestas.
+**Consecuencias.** Un mismo techo puede producir gastos distintos por indivisibilidad de
+incentivos o falta de candidatos; la interfaz lo explica. El recorte por G* es una regla de
+prioridad, no una solución óptima de mochila ni de ROI bajo costos heterogéneos. Cambiar sliders
+solo altera el escenario de sesión; restablecer conserva datos y caché. No cambian modelo,
+supuestos financieros por defecto ni reportes históricos. SHAP queda para Hito 4.

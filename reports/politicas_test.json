@@ -1,0 +1,161 @@
+{
+  "filas_test": 1500,
+  "semilla": 42,
+  "nota": "Estimación con efectividades supuestas; no mide impacto causal de campañas.",
+  "reglas": {
+    "p_min": 0.3,
+    "p_high": 0.65,
+    "p_low": 0.3
+  },
+  "umbral_base": 0.5,
+  "margen": {
+    "spread": 0.025,
+    "fee_per_product": 60.0,
+    "card_income": 90.0,
+    "service_cost": 120.0,
+    "horizon_years": 1.0
+  },
+  "catalogo": [
+    {
+      "id": "vip",
+      "nombre": "Gestor VIP + tarifa plana",
+      "costo": 400.0,
+      "efectividad": 0.45,
+      "saldo_min": 150000,
+      "saldo_max": null,
+      "segmento": "A"
+    },
+    {
+      "id": "exo",
+      "nombre": "Exoneración de comisiones (12 meses)",
+      "costo": 150.0,
+      "efectividad": 0.28,
+      "saldo_min": 25000,
+      "saldo_max": 150000,
+      "segmento": "B"
+    },
+    {
+      "id": "bon",
+      "nombre": "Bonificación transaccional",
+      "costo": 50.0,
+      "efectividad": 0.2,
+      "saldo_min": 0.0,
+      "saldo_max": null,
+      "segmento": "B"
+    }
+  ],
+  "politicas": [
+    {
+      "politica": "sin_intervencion",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 0,
+      "salidas_reales_intervenidas": 0,
+      "inversion": 0.0,
+      "retorno_esperado": 0.0,
+      "beneficio_esperado": 0.0,
+      "roi_esperado": null,
+      "retorno_retrospectivo": 0.0,
+      "beneficio_retrospectivo": 0.0,
+      "roi_retrospectivo": null,
+      "politica_anterior": null,
+      "delta_inversion": null,
+      "roi_marginal_esperado": null,
+      "roi_marginal_retrospectivo": null
+    },
+    {
+      "politica": "retener_todos",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 117,
+      "salidas_reales_intervenidas": 101,
+      "inversion": 16950.0,
+      "retorno_esperado": 65193.5827962854,
+      "beneficio_esperado": 48243.5827962854,
+      "roi_esperado": 2.8462290735,
+      "retorno_retrospectivo": 66774.8595075,
+      "beneficio_retrospectivo": 49824.8595075,
+      "roi_retrospectivo": 2.939519735,
+      "politica_anterior": "sin_intervencion",
+      "delta_inversion": 16950.0,
+      "roi_marginal_esperado": 2.8462290735,
+      "roi_marginal_retrospectivo": 2.939519735
+    },
+    {
+      "politica": "umbral_fijo",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 200,
+      "salidas_reales_intervenidas": 145,
+      "inversion": 30050.0,
+      "retorno_esperado": 100660.5283019997,
+      "beneficio_esperado": 70610.5283019997,
+      "roi_esperado": 2.3497679967,
+      "retorno_retrospectivo": 102530.05899,
+      "beneficio_retrospectivo": 72480.05899,
+      "roi_retrospectivo": 2.4119819963,
+      "politica_anterior": "retener_todos",
+      "delta_inversion": 13100.0,
+      "roi_marginal_esperado": 1.7074004203,
+      "roi_marginal_retrospectivo": 1.7294045406
+    },
+    {
+      "politica": "selectiva",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 254,
+      "salidas_reales_intervenidas": 149,
+      "inversion": 40450.0,
+      "retorno_esperado": 137316.514417624,
+      "beneficio_esperado": 96866.514417624,
+      "roi_esperado": 2.3947222353,
+      "retorno_retrospectivo": 141661.3552475,
+      "beneficio_retrospectivo": 101211.3552475,
+      "roi_retrospectivo": 2.502134864,
+      "politica_anterior": "umbral_fijo",
+      "delta_inversion": 10400.0,
+      "roi_marginal_esperado": 2.5246140496,
+      "roi_marginal_retrospectivo": 2.7626246401
+    },
+    {
+      "politica": "indiscriminada",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 1500,
+      "salidas_reales_intervenidas": 306,
+      "inversion": 207350.0,
+      "retorno_esperado": 230489.3370715824,
+      "beneficio_esperado": 23139.3370715824,
+      "roi_esperado": 0.1115955489,
+      "retorno_retrospectivo": 228482.4534025,
+      "beneficio_retrospectivo": 21132.4534025,
+      "roi_retrospectivo": 0.1019168237,
+      "politica_anterior": "selectiva",
+      "delta_inversion": 166900.0,
+      "roi_marginal_esperado": -0.4417446216,
+      "roi_marginal_retrospectivo": -0.4798016887
+    }
+  ],
+  "kpis_selectiva": {
+    "clientes_analizados": 1500,
+    "clientes_criticos": 117,
+    "clientes_intervenidos": 254,
+    "capital_riesgo_critico": 9499762.03,
+    "capital_rescatable": 5417023.912918637,
+    "inversion": 40450.0,
+    "retorno_esperado": 137316.51441762404,
+    "roi": 2.3947222352935484,
+    "ahorro_por_no_retener": 7950.0,
+    "diferencia_vs_criticos": -23500.0,
+    "clientes_segmento_c": 187,
+    "capital_segmento_c": 0.0,
+    "clientes_c_margen_no_positivo": 159,
+    "capital_c_margen_no_positivo": 0.0,
+    "clientes_c_sin_incentivo_rentable": 28,
+    "capital_c_sin_incentivo_rentable": 0.0
+  },
+  "roi_marginal_definicion": "Delta beneficio neto / delta inversión respecto a la fila anterior, en orden de inversión creciente; null sin incremento de inversión.",
+  "ventaja_selectiva_vs_todos": {
+    "esperada": 48622.93162133862,
+    "retrospectiva": 51386.49574
+  },
+  "ventaja_selectiva_vs_indiscriminada": {
+    "esperada": 73727.17734604166,
+    "retrospectiva": 80078.90184499999
+  }
+}

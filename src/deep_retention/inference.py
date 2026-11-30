@@ -16,7 +16,14 @@ from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 
 from . import config as C
-from .data import matriz_modelo
+from .data import cargar, matriz_modelo, particionar
+
+
+def cargar_clientes() -> pd.DataFrame:
+    """Carga la cartera validada y marca es_test usando el split original, sin ajustar nada."""
+    df = cargar()
+    df["es_test"] = df.index.isin(particionar(df)["test"].index)
+    return df
 
 
 @dataclass(frozen=True)

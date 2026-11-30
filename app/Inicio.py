@@ -1,25 +1,22 @@
-"""Punto de entrada de la app. Ejecutar con: streamlit run app/Inicio.py"""
-
+"""Entrada de la app: streamlit run app/Inicio.py."""
 import streamlit as st
+from ui import configurar, version_archivos
 
 from deep_retention import config as C
 
-st.set_page_config(page_title="Deep Retention", page_icon="🏦", layout="wide")
-
-st.title("Deep Retention")
-st.caption("Retención selectiva de clientes con redes neuronales")
-
-st.markdown(
-    """
-**Regla de negocio.** Para cada incentivo *i*: `Gᵢ = p · eᵢ · M − cᵢ`.
-Se elige el mejor y **solo se actúa si G\\* > 0**. No se usa umbral fijo de 0,5.
-
-Usa el menú lateral:
-1. **Buscador**: un cliente, su probabilidad de fuga, el porqué (SHAP) y la decisión.
-2. **Cartera**: capital en riesgo, inversión, retorno y ROI.
-3. **Simulador**: cambia costos y efectividades y mira el impacto al instante.
-"""
-)
-
-if not C.MODEL_PATH.exists():
-    st.warning("Aún no hay modelo entrenado. Ejecuta `python -m deep_retention.train`.")
+configurar("Retener donde crea valor")
+st.caption("Probabilidad calibrada + margen del cliente + costo del incentivo")
+st.markdown("Para cada incentivo: **Gᵢ = p · eᵢ · M − cᵢ**. Se elige el mejor y se interviene "
+            "solo con ganancia positiva y respetando la probabilidad mínima.")
+version_archivos()
+st.success("Los datos y los tres artefactos están disponibles.")
+st.write(f"Riesgo crítico desde {C.DEFAULT_FINANCE.reglas.p_high:.0%}; "
+         f"mínimo de intervención {C.DEFAULT_FINANCE.reglas.p_min:.0%}.")
+st.page_link("pages/1_Buscador.py", label="Consultar un cliente", icon="🔎")
+st.write("Busca por CustomerId o evalúa un cliente nuevo con su decisión e incentivo.")
+st.page_link("pages/2_Cartera.py", label="Analizar la cartera", icon="📊")
+st.write("Revisa capital, beneficio, políticas y comparación bajo un mismo presupuesto.")
+st.page_link("pages/3_Simulador.py", label="Simular una campaña", icon="🎛️")
+st.write("Cambia costos, efectividades y margen sobre probabilidades guardadas.")
+st.info("Las efectividades son supuestos. El retrospectivo usa salidas reales, "
+        "pero no demuestra el impacto causal de una campaña.")

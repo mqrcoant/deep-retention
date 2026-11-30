@@ -23,6 +23,12 @@ MODEL_PATH = MODELS_DIR / "modelo.keras"
 PREPROCESSOR_PATH = MODELS_DIR / "preprocesador.joblib"
 CALIBRATOR_PATH = MODELS_DIR / "calibrador.joblib"
 METRICS_PATH = MODELS_DIR / "metricas.json"
+POLICIES_PATH = REPORTS_DIR / "politicas_test.json"
+PROFIT_CURVE_PATH = REPORTS_DIR / "curva_ganancia_test.csv"
+PROFIT_FIGURE_PATH = FIGURES_DIR / "curva_ganancia_test.png"
+
+# Solo línea base comparativa; nunca se usa para decidir la política selectiva.
+UMBRAL_BASE = 0.5
 
 # ── Reproducibilidad ─────────────────────────────────────────────────────
 SEED = 42
@@ -124,3 +130,15 @@ class FinanceConfig:
 
 
 DEFAULT_FINANCE = FinanceConfig()
+
+# Rangos de controles de la app; no alteran la configuración financiera por defecto.
+SIMULADOR_RANGOS = {
+    "costo": (0.0, 2000.0, 10.0),
+    "efectividad": (0.0, 1.0, 0.01),
+    # Mantener p_min ≤ p_high conserva las dos causas del segmento C.
+    "p_min": (0.0, DEFAULT_FINANCE.reglas.p_high, 0.01),
+    "spread": (0.0, 0.10, 0.001),
+    "fee_per_product": (0.0, 500.0, 5.0),
+    "card_income": (0.0, 500.0, 5.0),
+    "service_cost": (0.0, 1000.0, 10.0),
+}
