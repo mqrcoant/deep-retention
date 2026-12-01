@@ -1,8 +1,6 @@
 """Evaluación técnica y de negocio (propuesta §6 y §10).
 
-Pendientes de evaluación técnica complementaria:
-  - diagrama_fiabilidad(y, p_cruda, p_calibrada) → reports/figures/fiabilidad.png
-  - AUC por grupo (Gender, Geography) para la ablación de sesgo
+Evaluación complementaria: diagrama_fiabilidad y auc_por_grupo.
 
 Evaluación de negocio: comparar_politicas() y curva_ganancia().
 Ejecutar `python -m deep_retention.evaluate` para generar el informe sobre test
@@ -28,6 +26,7 @@ from .finance import (
     margen,
     recortar_presupuesto,
 )
+from .formato import formato
 
 
 def _validar_probabilidades(
@@ -72,6 +71,44 @@ def metricas(y: ArrayLike, p: ArrayLike) -> dict[str, float]:
         "brier": float(brier_score_loss(y, p)),
         "ece": ece(y, p),
     }
+
+
+def diagrama_fiabilidad(y: ArrayLike, p_cruda: ArrayLike, p_calibrada: ArrayLike):
+    """Devuelve figura de fiabilidad con bins uniformes; no ajusta calibración con test."""
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter
+    from sklearn.calibration import calibration_curve
+
+    y, p_cruda = _validar_probabilidades(y, p_cruda)
+    _, p_calibrada = _validar_probabilidades(y, p_calibrada)
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.plot([0, 1], [0, 1], "--", color="gray", label="Calibración ideal")
+    for nombre, p in (("Red cruda", p_cruda), ("Red calibrada", p_calibrada)):
+        real, predicha = calibration_curve(y, p, n_bins=10, strategy="uniform")
+        ax.plot(predicha, real, "o-", label=f"{nombre} · ECE {formato(ece(y, p), 3)}")
+    ax.set(xlabel="Probabilidad predicha media", ylabel="Frecuencia observada de fuga",
+           title="Fiabilidad en test", xlim=(0, 1), ylim=(0, 1))
+    ax.legend()
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda x, pos: formato(x, 1)))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda x, pos: formato(x, 1)))
+    ax.grid(alpha=0.2)
+    fig.tight_layout()
+    return fig
+
+
+def auc_por_grupo(df: pd.DataFrame, columna: str, p_col: str = "p_fuga") -> list[dict]:
+    """Evalúa AUC y tamaño por grupo; AUC es None si el grupo tiene una sola clase."""
+    y, _ = _validar_probabilidades(df[C.TARGET], df[p_col])
+    if df[columna].isna().any():
+        raise ValueError("El grupo no puede contener nulos.")
+    filas = []
+    for grupo, datos in df.groupby(columna, sort=True):
+        auc = None if datos[C.TARGET].nunique() < 2 else float(
+            roc_auc_score(datos[C.TARGET], datos[p_col])
+        )
+        filas.append({"grupo": str(grupo), "clientes": len(datos),
+                      "salidas": int(datos[C.TARGET].sum()), "roc_auc": auc})
+    return filas
 
 
 def _detalle_politicas(

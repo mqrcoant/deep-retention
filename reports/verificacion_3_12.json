@@ -1,0 +1,150 @@
+{
+  "python": "3.12",
+  "pasos": [
+    {
+      "paso": "venv",
+      "segundos": 10.599220300005982,
+      "codigo": 0
+    },
+    {
+      "paso": "requirements",
+      "segundos": 267.16899909999984,
+      "codigo": 0
+    },
+    {
+      "paso": "editable",
+      "segundos": 9.137994400000025,
+      "codigo": 0
+    },
+    {
+      "paso": "pytest_inicial",
+      "segundos": 35.54669450000074,
+      "codigo": 0
+    },
+    {
+      "paso": "train",
+      "segundos": 18.062317200000507,
+      "codigo": 0
+    },
+    {
+      "paso": "evaluate",
+      "segundos": 8.18196480000006,
+      "codigo": 0
+    },
+    {
+      "paso": "diagnostico",
+      "segundos": 12.790630699999383,
+      "codigo": 0
+    },
+    {
+      "paso": "explain",
+      "segundos": 138.2319967000003,
+      "codigo": 0
+    },
+    {
+      "paso": "informe",
+      "segundos": 0.6924963999999818,
+      "codigo": 0
+    },
+    {
+      "paso": "pytest_completo",
+      "segundos": 31.715430799999922,
+      "codigo": 0
+    },
+    {
+      "paso": "ruff",
+      "segundos": 0.1981363999993846,
+      "codigo": 0
+    },
+    {
+      "paso": "apptest",
+      "segundos": 21.247068699999545,
+      "codigo": 0
+    }
+  ],
+  "metricas_limpias": {
+    "entrenamiento": {
+      "semilla": 42,
+      "filas": {
+        "train": 7000,
+        "val": 1500,
+        "test": 1500
+      },
+      "columnas_modelo": [
+        "CreditScore",
+        "Age",
+        "Tenure",
+        "Balance",
+        "EstimatedSalary",
+        "HasCrCard",
+        "IsActiveMember",
+        "saldo_cero",
+        "Geography",
+        "Gender",
+        "NumOfProducts"
+      ],
+      "n_entradas": 17,
+      "epocas": 50,
+      "mejor_epoca": 35,
+      "pr_auc_definicion": "average_precision"
+    },
+    "red": {
+      "roc_auc": 0.8617625162851293,
+      "pr_auc": 0.6996338057718638,
+      "brier": 0.1456755736608535,
+      "ece": 0.16911297019741808
+    },
+    "red_calibrada": {
+      "roc_auc": 0.8617625162851293,
+      "pr_auc": 0.6996338057718638,
+      "brier": 0.10284935606076412,
+      "ece": 0.022786395155579058
+    },
+    "regresion_logistica": {
+      "roc_auc": 0.8457291906153862,
+      "pr_auc": 0.6281800219827713,
+      "brier": 0.11378198234397431,
+      "ece": 0.0132475490645596
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.8620115829693128,
+      "pr_auc": 0.6932648337782882,
+      "brier": 0.10506946816488093,
+      "ece": 0.027741066072813625
+    }
+  },
+  "diferencias_vs_referencia": {
+    "red": {
+      "roc_auc": 0.0,
+      "pr_auc": 0.0,
+      "brier": 0.0,
+      "ece": 0.0
+    },
+    "red_calibrada": {
+      "roc_auc": 0.0,
+      "pr_auc": 0.0,
+      "brier": 0.0,
+      "ece": 0.0
+    },
+    "regresion_logistica": {
+      "roc_auc": 0.0,
+      "pr_auc": 0.0,
+      "brier": 0.0,
+      "ece": 0.0
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.0,
+      "pr_auc": 0.0,
+      "brier": 0.0,
+      "ece": 0.0
+    }
+  },
+  "coincide_exactamente": true,
+  "tolerancia_propuesta_absoluta": {
+    "roc_auc": 0.01,
+    "pr_auc": 0.02,
+    "brier": 0.01,
+    "ece": 0.01
+  },
+  "origen_intacto": true
+}

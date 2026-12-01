@@ -1,0 +1,89 @@
+{
+  "metodo_sin_gender": "Marginalización del modelo congelado con frecuencias de train; no es una ablación reentrenada ni demuestra equidad. Los proxies permanecen.",
+  "con_gender": {
+    "roc_auc": 0.8617625162851293,
+    "pr_auc": 0.6996338057718638,
+    "brier": 0.10284935606076412,
+    "ece": 0.022786395155579058
+  },
+  "sin_gender": {
+    "roc_auc": 0.8602599051904403,
+    "pr_auc": 0.6991425863697089,
+    "brier": 0.10323420629417641,
+    "ece": 0.018433025778800835
+  },
+  "grupos": {
+    "Gender": {
+      "con_gender": [
+        {
+          "grupo": "Female",
+          "clientes": 701,
+          "salidas": 176,
+          "roc_auc": 0.8544047619047619
+        },
+        {
+          "grupo": "Male",
+          "clientes": 799,
+          "salidas": 130,
+          "roc_auc": 0.8606301023341383
+        }
+      ],
+      "sin_gender": [
+        {
+          "grupo": "Female",
+          "clientes": 701,
+          "salidas": 176,
+          "roc_auc": 0.8594480519480518
+        },
+        {
+          "grupo": "Male",
+          "clientes": 799,
+          "salidas": 130,
+          "roc_auc": 0.8605151201563759
+        }
+      ]
+    },
+    "Geography": {
+      "con_gender": [
+        {
+          "grupo": "France",
+          "clientes": 768,
+          "salidas": 130,
+          "roc_auc": 0.8543163732818905
+        },
+        {
+          "grupo": "Germany",
+          "clientes": 379,
+          "salidas": 113,
+          "roc_auc": 0.863031472486526
+        },
+        {
+          "grupo": "Spain",
+          "clientes": 353,
+          "salidas": 63,
+          "roc_auc": 0.8559386973180076
+        }
+      ],
+      "sin_gender": [
+        {
+          "grupo": "France",
+          "clientes": 768,
+          "salidas": 130,
+          "roc_auc": 0.8517603086568604
+        },
+        {
+          "grupo": "Germany",
+          "clientes": 379,
+          "salidas": 113,
+          "roc_auc": 0.8640628118969992
+        },
+        {
+          "grupo": "Spain",
+          "clientes": 353,
+          "salidas": 63,
+          "roc_auc": 0.8569239189928844
+        }
+      ]
+    }
+  }
+}

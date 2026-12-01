@@ -1,0 +1,69 @@
+{
+  "archivos_mayores_1mb": [],
+  "rutas_locales_absolutas": [],
+  "secretos_potenciales": [],
+  "todos_codigo": [],
+  "enlaces_readme": [
+    {
+      "ruta": "reports/informe_ejecutivo.pdf",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "models/metricas.json",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "reports/politicas_test.json",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "reports/shap_global.json",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "reports/sesgo.json",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "docs/decisiones.md",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "docs/propuesta.html",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "docs/resumen.html",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "docs/enunciado.md",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "reports/verificacion_3_12.json",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "reports/verificacion_3_13.json",
+      "existe": true,
+      "excluido": false
+    },
+    {
+      "ruta": "reports/auditoria_repo.json",
+      "existe": true,
+      "excluido": false
+    }
+  ],
+  "nota_secretos": "Patrones estáticos; no sustituye revisión de historial ni rotación."
+}

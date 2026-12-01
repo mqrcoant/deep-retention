@@ -21,3 +21,7 @@ data/processed/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Renderizados temporales de revisión del informe
+tmp/pdfs/
+/tmp/

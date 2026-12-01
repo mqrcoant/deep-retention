@@ -110,6 +110,21 @@ def predecir(df: pd.DataFrame) -> pd.Series:
     clientes = df.assign(saldo_cero=(df["Balance"] == 0).astype(int))
     artefactos = cargar_artefactos()
     x = artefactos.preprocesador.transform(matriz_modelo(clientes)).astype(np.float32)
-    p_cruda = np.asarray(artefactos.modelo(x, training=False)).ravel()
-    p = artefactos.calibrador.predict_proba(transformar_logit(p_cruda))[:, 1]
+    p = predecir_matriz(x)
     return pd.Series(p, index=df.index, name="p_fuga")
+
+
+def predecir_matriz(x_transformada: ArrayLike) -> NDArray[np.float64]:
+    """Predice la misma probabilidad calibrada desde las entradas ya transformadas.
+
+    Entrada de SHAP: admite perturbaciones numéricas del fondo, sin ajustar ni derivar
+    variables de nuevo. Requiere la anchura y el orden del preprocesador guardado.
+    """
+    x = np.asarray(x_transformada, dtype=np.float32)
+    if x.ndim != 2 or x.shape[1] != C.N_ENTRADAS or not np.isfinite(x).all():
+        raise ValueError(f"Se requiere una matriz finita con {C.N_ENTRADAS} columnas.")
+    if not len(x):
+        return np.empty(0, dtype=float)
+    artefactos = cargar_artefactos()
+    p_cruda = np.asarray(artefactos.modelo(x, training=False)).ravel()
+    return artefactos.calibrador.predict_proba(transformar_logit(p_cruda))[:, 1]

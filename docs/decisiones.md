@@ -130,3 +130,52 @@ incentivos o falta de candidatos; la interfaz lo explica. El recorte por G* es u
 prioridad, no una solución óptima de mochila ni de ROI bajo costos heterogéneos. Cambiar sliders
 solo altera el escenario de sesión; restablecer conserva datos y caché. No cambian modelo,
 supuestos financieros por defecto ni reportes históricos. SHAP queda para Hito 4.
+
+## ADR‑011 · SHAP, sensibilidad de Gender e informe reproducible · 2026‑11‑29 · Aceptada
+**Contexto.** Se requiere explicar la probabilidad usada por finanzas y cerrar el diagnóstico
+y el informe, con prohibición de reentrenar o tocar modelos. El CSV carece de efectos causales
+de campañas. Una ablación entrenada sin Gender sería incompatible con esa prohibición.
+**Decisión.** Unificar `predecir()` y `predecir_matriz()` en la salida calibrada. SHAP usa fondo
+de cien centroides `shap.kmeans` de train y PermutationExplainer con semilla de config, tres
+permutaciones bidireccionales. Independent integra centroides uniformemente, sin sus pesos de
+tamaño. Sumar one-hot por variable original y saldo_cero a Balance después de explicar, y
+comprobar base + atribuciones contra la probabilidad calibrada. Global: muestra aleatoria de
+quinientas filas de test sin consultar Exited. Persistir todas las filas test con firma de
+artefactos/CSV en parquet ignorado. La app puede importar explain y cachea cascadas/explicador.
+Evaluar AUC por género/país y neutralizar Gender mediante promedio de predicciones sobre sus
+categorías válidas, con frecuencias de train. Etiquetarlo como sensibilidad del modelo congelado,
+no como ablación reentrenada ni evidencia de equidad. Los proxies y la incertidumbre permanecen.
+Verificar Balance del segmento C directamente antes de explicar el capital nulo. Generar
+evidencia JSON para que el script del informe lea resultados persistidos; no codificar cifras
+de rendimiento en ese script. ReportLab y renderizado página por página; máximo aproximado de
+ocho páginas. Mantener los supuestos y la separación entre esperado, retrospectivo y causal.
+**Consecuencias.** Aditividad observada con error máximo 5,85e-09. Top SHAP: productos, edad,
+actividad; Geography cuarta. Las perturbaciones independientes pueden crear combinaciones
+no observadas y sumar después no equivale a un masker agrupado; atribuciones son aproximadas,
+dependen del fondo y no son causas. La sensibilidad sin Gender no sustituye una evaluación
+con red reentrenada. El PDF de siete páginas expone las limitaciones y la ventaja pequeña en
+ROC frente a logística; README evita enlaces a archivos excluidos. Ningún modelo se modifica.
+
+## ADR‑012 · Predicciones trazables, incertidumbre y verificación aislada · 2026‑11‑30 · Aceptada
+**Contexto.** El informe requiere IC pareados red−logística y sensibilidad financiera. El
+entrenamiento original no conservó las predicciones basales. Se autoriza reconstruir solo la
+logística, con preprocesador guardado y protocolo original, sin modificar los artefactos reales.
+**Decisión.** Compartir `construir_logistica()` entre entrenamiento y reconstrucción. Antes de
+publicar predicciones reconstruidas, exigir coincidencia de ROC-AUC, PR-AUC, Brier y ECE con
+las métricas originales dentro de 1e-8. Train exporta siempre las predicciones de sus bases y
+la red calibrada por CustomerId a reports/. El bootstrap reutiliza las mismas 1.000 muestras
+de clientes para modelos y políticas congelados, con semilla de config; ROI es razón de sumas.
+Los IC percentiles son condicionales al test y a las efectividades supuestas, no IC causales.
+Cruzar efectividades 0,5/0,75/1/1,25 con costos 1/1,5 recalculando decisiones sin inferencia;
+no inferir un umbral de pérdida de ventaja fuera de la rejilla. Elevar SHAP de tres a diez
+permutaciones y comprobar el ranking en la misma muestra. Centralizar el formato español.
+Verificar la cadena completa en copias sin artefactos y venv nuevos para Python 3.12 y 3.13;
+comprobar hashes del models/ y PDF originales y probar SHAP en vivo sin parquet.
+**Consecuencias.** Reconstrucción logística con diferencias exactamente cero en las cuatro
+métricas. Top tres SHAP estable: productos, edad y actividad. El PDF tiene ocho páginas e
+incluye IC, sensibilidad y matriz observada. Se conservan los supuestos financieros y la
+referencia original. Se declara Python >=3.11,<3.14 por compatibilidad de dependencias fijadas.
+La tolerancia propuesta para futuros entrenamientos no deterministas es absoluta: ROC 0,01,
+PR 0,02, Brier 0,01 y ECE 0,01; requiere revisión humana si cambian las cifras del informe y no
+reemplaza los criterios mínimos de calidad. Models/, PDF, figuras, JSON y predicciones se
+versionan; data/processed/, entornos y temporales se regeneran y se ignoran.

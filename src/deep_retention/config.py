@@ -131,6 +131,27 @@ class FinanceConfig:
 
 DEFAULT_FINANCE = FinanceConfig()
 
+# Explicabilidad/evaluación e informe. No cambian los supuestos de retención.
+N_ENTRADAS = 17
+SHAP_FONDO = 100
+SHAP_GLOBAL_CLIENTES = 500
+SHAP_PERMUTACIONES = 10
+SHAP_TOLERANCIA = 1e-6
+SHAP_PATH = DATA_PROCESSED / "shap.parquet"
+SHAP_GLOBAL_PATH = REPORTS_DIR / "shap_global.json"
+SESGO_PATH = REPORTS_DIR / "sesgo.json"
+EVIDENCIA_PATH = REPORTS_DIR / "evidencia_informe.json"
+INFORME_PATH = REPORTS_DIR / "informe_ejecutivo.pdf"
+REENTRENAMIENTO_MESES = 3
+ECE_REENTRENAMIENTO = 0.05
+BOOTSTRAP_REPLICAS = 1000
+INTERVALO_CONFIANZA = 0.95
+SENSIBILIDAD_EFECTIVIDAD = (0.5, 0.75, 1.0, 1.25)
+SENSIBILIDAD_COSTO = (1.0, 1.5)
+ROBUSTEZ_PATH = REPORTS_DIR / "robustez.json"
+PREDICCIONES_TEST_PATH = REPORTS_DIR / "predicciones_test.parquet"
+FIDELIDAD_TOLERANCIA = 1e-8
+
 # Rangos de controles de la app; no alteran la configuración financiera por defecto.
 SIMULADOR_RANGOS = {
     "costo": (0.0, 2000.0, 10.0),

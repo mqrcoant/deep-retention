@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from deep_retention import config as C
-from deep_retention import finance, inference
+from deep_retention import explain, finance, inference
 
 COLORES = {"A": "#2463A6", "B": "#137B58", "C": "#B33E46", "V": "#986600", "D": "#596779"}
 POLITICAS = {
@@ -114,6 +114,56 @@ def mostrar_decision(cliente: pd.DataFrame) -> None:
         st.warning(causa)
     st.caption("G* es la mejor ganancia potencial; puede ser positiva sin acción si p < p_min. "
                "No definido indica que no hay opción rentable por margen/elegibilidad.")
+    mostrar_explicacion(cliente)
+
+
+@st.cache_resource(show_spinner="Preparando explicador SHAP con fondo de train…")
+def cargar_explicador(version: tuple):
+    """Cachea el explicador sin mezclar fondo de train con datos del cliente."""
+    explain.construir_explicador.cache_clear()
+    return explain.construir_explicador()
+
+
+@st.cache_resource(show_spinner="Calculando cascada de probabilidad calibrada…")
+def cascada_cliente(datos: pd.DataFrame, version: tuple):
+    """Cachea cascadas individuales para clientes nuevos o fuera del parquet."""
+    cargar_explicador(version)
+    return explain.cascada(explain.explicar_cliente(datos))
+
+
+@st.cache_resource(show_spinner=False)
+def cascada_precalculada(identificador: int, version: tuple, version_parquet: int):
+    """Usa SHAP precalculado solo si corresponde al mismo modelo y dataset."""
+    valores = pd.read_parquet(C.SHAP_PATH)
+    if not (valores.firma == explain.firma_modelo()).all():
+        return None
+    fila = valores.loc[valores[C.ID_COL] == identificador]
+    return None if fila.empty else (explain.cascada(fila.iloc[0]), float(fila.p_fuga.iloc[0]))
+
+
+def mostrar_explicacion(cliente: pd.DataFrame) -> None:
+    """Presenta cascada de test desde disco o permite calcularla bajo demanda."""
+    version = version_archivos()
+    with st.expander("Por qué esta probabilidad · SHAP"):
+        st.caption("Atribuciones sobre p calibrada, no sobre dinero ni impacto causal. "
+                   "One-hot se suma por variable; saldo_cero se incorpora a Balance.")
+        if not C.SHAP_PATH.is_file():
+            st.info("No hay explicaciones precalculadas. Puedes calcular la cascada en vivo "
+                    "con el botón; el primer cálculo puede tardar.")
+        if C.ID_COL in cliente and C.SHAP_PATH.is_file():
+            resultado = cascada_precalculada(int(cliente[C.ID_COL].iloc[0]), version,
+                                             C.SHAP_PATH.stat().st_mtime_ns)
+            if resultado is not None and abs(resultado[1] - cliente.p_fuga.iloc[0]) <= (
+                C.SHAP_TOLERANCIA
+            ):
+                st.pyplot(resultado[0], clear_figure=False)
+                return
+        etiqueta = str(cliente[C.ID_COL].iloc[0]) if C.ID_COL in cliente else "nuevo"
+        if st.button("Ver cascada SHAP", key=f"shap_{etiqueta}"):
+            # Ni target ni Complain llegan al explicador.
+            columnas = [col for col in C.FEATURE_COLS if col != "saldo_cero"]
+            fig = cascada_cliente(cliente[columnas], version)
+            st.pyplot(fig, clear_figure=False)
 
 
 def mostrar_kpis(k: dict) -> None:

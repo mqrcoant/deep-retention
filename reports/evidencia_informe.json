@@ -1,0 +1,211 @@
+{
+  "clientes_dataset": 10000,
+  "columnas_dataset": 18,
+  "tasa_fuga": 0.2038,
+  "quejosos": 2044,
+  "quejosos_salidos": 2034,
+  "split": {
+    "train": 7000,
+    "val": 1500,
+    "test": 1500
+  },
+  "segmento_c_verificado": {
+    "clientes": 187,
+    "saldo_total": 0.0,
+    "saldo_min": 0.0,
+    "saldo_max": 0.0,
+    "clientes_saldo_cero": 187,
+    "clientes_margen_no_positivo": 159
+  },
+  "presupuesto_comun": 40450.0,
+  "igual_presupuesto": [
+    {
+      "politica": "retener_todos",
+      "presupuesto": 40450.0,
+      "clientes_intervenidos": 117,
+      "inversion": 16950.0,
+      "presupuesto_sin_usar": 23500.0,
+      "beneficio_esperado": 48243.5827962854,
+      "beneficio_retrospectivo": 49824.8595075,
+      "roi_esperado": 2.8462290735,
+      "roi_retrospectivo": 2.939519735
+    },
+    {
+      "politica": "umbral_fijo",
+      "presupuesto": 40450.0,
+      "clientes_intervenidos": 200,
+      "inversion": 30050.0,
+      "presupuesto_sin_usar": 10400.0,
+      "beneficio_esperado": 70610.5283019997,
+      "beneficio_retrospectivo": 72480.05899,
+      "roi_esperado": 2.3497679967,
+      "roi_retrospectivo": 2.4119819963
+    },
+    {
+      "politica": "selectiva",
+      "presupuesto": 40450.0,
+      "clientes_intervenidos": 254,
+      "inversion": 40450.0,
+      "presupuesto_sin_usar": 0.0,
+      "beneficio_esperado": 96866.514417624,
+      "beneficio_retrospectivo": 101211.3552475,
+      "roi_esperado": 2.3947222353,
+      "roi_retrospectivo": 2.502134864
+    }
+  ],
+  "productos_eda": {
+    "1": 0.27714398111723054,
+    "2": 0.07603485838779957,
+    "3": 0.8270676691729323,
+    "4": 1.0
+  },
+  "politicas_reproducidas": [
+    {
+      "politica": "sin_intervencion",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 0,
+      "salidas_reales_intervenidas": 0,
+      "inversion": 0.0,
+      "retorno_esperado": 0.0,
+      "beneficio_esperado": 0.0,
+      "roi_esperado": null,
+      "retorno_retrospectivo": 0.0,
+      "beneficio_retrospectivo": 0.0,
+      "roi_retrospectivo": null,
+      "politica_anterior": null,
+      "delta_inversion": null,
+      "roi_marginal_esperado": null,
+      "roi_marginal_retrospectivo": null
+    },
+    {
+      "politica": "retener_todos",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 117,
+      "salidas_reales_intervenidas": 101,
+      "inversion": 16950.0,
+      "retorno_esperado": 65193.5827962854,
+      "beneficio_esperado": 48243.5827962854,
+      "roi_esperado": 2.8462290735,
+      "retorno_retrospectivo": 66774.8595075,
+      "beneficio_retrospectivo": 49824.8595075,
+      "roi_retrospectivo": 2.939519735,
+      "politica_anterior": "sin_intervencion",
+      "delta_inversion": 16950.0,
+      "roi_marginal_esperado": 2.8462290735,
+      "roi_marginal_retrospectivo": 2.939519735
+    },
+    {
+      "politica": "umbral_fijo",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 200,
+      "salidas_reales_intervenidas": 145,
+      "inversion": 30050.0,
+      "retorno_esperado": 100660.5283019997,
+      "beneficio_esperado": 70610.5283019997,
+      "roi_esperado": 2.3497679967,
+      "retorno_retrospectivo": 102530.05899,
+      "beneficio_retrospectivo": 72480.05899,
+      "roi_retrospectivo": 2.4119819963,
+      "politica_anterior": "retener_todos",
+      "delta_inversion": 13100.0,
+      "roi_marginal_esperado": 1.7074004203,
+      "roi_marginal_retrospectivo": 1.7294045406
+    },
+    {
+      "politica": "selectiva",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 254,
+      "salidas_reales_intervenidas": 149,
+      "inversion": 40450.0,
+      "retorno_esperado": 137316.514417624,
+      "beneficio_esperado": 96866.514417624,
+      "roi_esperado": 2.3947222353,
+      "retorno_retrospectivo": 141661.3552475,
+      "beneficio_retrospectivo": 101211.3552475,
+      "roi_retrospectivo": 2.502134864,
+      "politica_anterior": "umbral_fijo",
+      "delta_inversion": 10400.0,
+      "roi_marginal_esperado": 2.5246140496,
+      "roi_marginal_retrospectivo": 2.7626246401
+    },
+    {
+      "politica": "indiscriminada",
+      "clientes_analizados": 1500,
+      "clientes_intervenidos": 1500,
+      "salidas_reales_intervenidas": 306,
+      "inversion": 207350.0,
+      "retorno_esperado": 230489.3370715824,
+      "beneficio_esperado": 23139.3370715824,
+      "roi_esperado": 0.1115955489,
+      "retorno_retrospectivo": 228482.4534025,
+      "beneficio_retrospectivo": 21132.4534025,
+      "roi_retrospectivo": 0.1019168237,
+      "politica_anterior": "selectiva",
+      "delta_inversion": 166900.0,
+      "roi_marginal_esperado": -0.4417446216,
+      "roi_marginal_retrospectivo": -0.4798016887
+    }
+  ],
+  "matriz_segmentos": [
+    {
+      "segmento": "A",
+      "clientes": 39,
+      "prob_min": 0.3328695350147559,
+      "prob_max": 0.9707205907993325,
+      "saldo_min": 150213.71,
+      "saldo_max": 250898.09,
+      "decision": "Retención Prioritaria",
+      "incentivo": "Gestor VIP + tarifa plana",
+      "costo": 15600.0,
+      "retorno_neto": 29416.554673940485
+    },
+    {
+      "segmento": "B",
+      "clientes": 215,
+      "prob_min": 0.30071768989120423,
+      "prob_max": 0.9974120074643882,
+      "saldo_min": 44582.07,
+      "saldo_max": 178056.54,
+      "decision": "Retención Automatizada",
+      "incentivo": "Exoneración de comisiones (12 meses), Bonificación transaccional",
+      "costo": 24850.0,
+      "retorno_neto": 67449.95974368355
+    },
+    {
+      "segmento": "C",
+      "clientes": 187,
+      "prob_min": 0.005025866475910661,
+      "prob_max": 0.9608993084019737,
+      "saldo_min": 0.0,
+      "saldo_max": 0.0,
+      "decision": "Salida Permitida",
+      "incentivo": "Sin intervención",
+      "costo": 0.0,
+      "retorno_neto": 0.0
+    },
+    {
+      "segmento": "V",
+      "clientes": 41,
+      "prob_min": 0.3047712083373289,
+      "prob_max": 0.6361023524622849,
+      "saldo_min": 0.0,
+      "saldo_max": 0.0,
+      "decision": "Vigilancia",
+      "incentivo": "Sin intervención",
+      "costo": 0.0,
+      "retorno_neto": 0.0
+    },
+    {
+      "segmento": "D",
+      "clientes": 1018,
+      "prob_min": 0.0009630127044529289,
+      "prob_max": 0.29802196641387385,
+      "saldo_min": 0.0,
+      "saldo_max": 210433.08,
+      "decision": "Sin Acción Requerida",
+      "incentivo": "Sin intervención",
+      "costo": 0.0,
+      "retorno_neto": 0.0
+    }
+  ]
+}

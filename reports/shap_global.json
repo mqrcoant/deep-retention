@@ -1,0 +1,54 @@
+{
+  "clientes_test": 1500,
+  "clientes_global": 500,
+  "fondo_train": 100,
+  "semilla": 42,
+  "permutaciones": 10,
+  "top_3": [
+    "NumOfProducts",
+    "Age",
+    "IsActiveMember"
+  ],
+  "importancia_media_absoluta": {
+    "NumOfProducts": 0.09024427729456416,
+    "Age": 0.08450405290112759,
+    "IsActiveMember": 0.05840983170056646,
+    "Geography": 0.03450449284140342,
+    "Gender": 0.027690833213350002,
+    "Balance": 0.025176359417976506,
+    "CreditScore": 0.009199796960672234,
+    "EstimatedSalary": 0.008805119643503294,
+    "Tenure": 0.007804544764433136,
+    "HasCrCard": 0.0038968348436645246
+  },
+  "error_aditividad_max": 6.374820671339876e-09,
+  "nota": "Atribuciones interventionales aproximadas, no causas. One-hot y saldo_cero se agregan después de explicar; las máscaras pueden crear combinaciones no observadas. Colores categóricos: Geography France=0/Germany=1/Spain=2; Gender Female=0/Male=1.",
+  "eda_contraste": {
+    "NumOfProducts": {
+      "posicion": 1,
+      "media_shap_grupo": 0.5274724821905056
+    },
+    "Age": {
+      "posicion": 2,
+      "media_shap_grupo": 0.08059829709929893
+    },
+    "Geography": {
+      "posicion": 4,
+      "media_shap_grupo": 0.07116459039129737
+    },
+    "IsActiveMember": {
+      "posicion": 3,
+      "media_shap_grupo": 0.06637670798740611
+    }
+  },
+  "comparacion_permutaciones": {
+    "anteriores": 3,
+    "top_3_anterior": [
+      "NumOfProducts",
+      "Age",
+      "IsActiveMember"
+    ],
+    "top_3_mantenido": true,
+    "nota": "Comparación de tres permutaciones recalculada en la misma muestra global."
+  }
+}

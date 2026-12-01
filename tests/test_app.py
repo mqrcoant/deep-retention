@@ -10,7 +10,12 @@ from deep_retention import inference
 
 
 @pytest.fixture
-def app_simulada(monkeypatch):
+def app_simulada(monkeypatch, tmp_path):
+    for nombre in ("MODEL_PATH", "PREPROCESSOR_PATH", "CALIBRATOR_PATH"):
+        if not getattr(C, nombre).is_file():
+            temporal = tmp_path / nombre
+            temporal.touch()
+            monkeypatch.setattr(C, nombre, temporal)
     monkeypatch.syspath_prepend(str(C.ROOT / "app"))
     import ui
 
@@ -77,6 +82,27 @@ def test_simulador_no_vuelve_a_predecir_y_restablece(app_simulada):
     app.slider(key="sim_p_min").set_value(C.DEFAULT_FINANCE.reglas.p_high).run()
     assert not app.exception
     assert predecir.call_count == 1
+
+
+def test_cascada_cliente_nuevo_persiste_tras_enviar_formulario(app_simulada, monkeypatch):
+    import matplotlib.pyplot as plt
+    import ui
+
+    app, predecir = app_simulada
+    fig, ax = plt.subplots()
+    ax.barh(["Age"], [0.1])
+    cascada = Mock(return_value=fig)
+    monkeypatch.setattr(ui, "cascada_cliente", cascada)
+    app.switch_page("pages/1_Buscador.py").run()
+    app.button[0].click().run()  # enviar cliente nuevo
+    assert not app.exception
+    app.button(key="shap_nuevo").click().run()
+    assert not app.exception
+    cascada.assert_called_once()
+    entrada = cascada.call_args.args[0]
+    assert C.TARGET not in entrada and "Complain" not in entrada
+    assert predecir.call_count == 2  # no vuelve a inferir al abrir SHAP
+    plt.close(fig)
 
 
 @pytest.mark.parametrize("pagina", ["Inicio.py", "pages/1_Buscador.py", "pages/2_Cartera.py",

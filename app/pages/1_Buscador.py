@@ -48,9 +48,12 @@ with nuevo:
     if enviado:
         errores = inference.validar_cliente(valores)
         if errores:
+            st.session_state.pop("cliente_evaluado", None)
             for error in errores:
                 st.error(error)
         else:
-            cliente = pd.DataFrame([valores])
-            cliente["p_fuga"] = puntuar_cliente(cliente, version_archivos())
-            mostrar_decision(cliente)
+            st.session_state["cliente_evaluado"] = valores
+    if "cliente_evaluado" in st.session_state:
+        cliente = pd.DataFrame([st.session_state["cliente_evaluado"]])
+        cliente["p_fuga"] = puntuar_cliente(cliente, version_archivos())
+        mostrar_decision(cliente)

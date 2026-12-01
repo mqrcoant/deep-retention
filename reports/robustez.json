@@ -1,0 +1,362 @@
+{
+  "bootstrap": {
+    "replicas": 1000,
+    "confianza": 0.95,
+    "semilla": 42,
+    "metodo": "Bootstrap pareado por cliente, percentiles; políticas y modelos congelados.",
+    "intervalos": {
+      "diferencia_roc_auc": {
+        "inferior": 0.00029923732223207267,
+        "superior": 0.03042958075728257,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "diferencia_pr_auc": {
+        "inferior": 0.04060821234887916,
+        "superior": 0.10299153103500369,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "retener_todos_beneficio": {
+        "inferior": 36256.65887131252,
+        "superior": 64045.506567062504,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "retener_todos_roi": {
+        "inferior": 2.4690898449428165,
+        "superior": 3.3693239486643,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "umbral_fijo_beneficio": {
+        "inferior": 54705.40934000001,
+        "superior": 90560.75562125002,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "umbral_fijo_roi": {
+        "inferior": 2.011353689427138,
+        "superior": 2.788154582437223,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "selectiva_beneficio": {
+        "inferior": 79932.22468043752,
+        "superior": 121740.08415025001,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "selectiva_roi": {
+        "inferior": 2.1098156104027486,
+        "superior": 2.8935902245271934,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "indiscriminada_beneficio": {
+        "inferior": -8933.054645187467,
+        "superior": 50687.88320081253,
+        "replicas_validas": 1000,
+        "incluye_cero": true
+      },
+      "indiscriminada_roi": {
+        "inferior": -0.04199096797390677,
+        "superior": 0.24234397187564896,
+        "replicas_validas": 1000,
+        "incluye_cero": true
+      },
+      "sin_intervencion_beneficio": {
+        "inferior": 0.0,
+        "superior": 0.0,
+        "replicas_validas": 1000,
+        "incluye_cero": true
+      },
+      "sin_intervencion_roi": {
+        "inferior": null,
+        "superior": null,
+        "replicas_validas": 0,
+        "incluye_cero": null
+      },
+      "selectiva_menos_retener_todos": {
+        "inferior": 36884.396237999994,
+        "superior": 65916.60906237499,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "selectiva_menos_retener_todos_roi": {
+        "inferior": -0.8839668152109671,
+        "superior": 0.0039992295635448965,
+        "replicas_validas": 1000,
+        "incluye_cero": true
+      },
+      "selectiva_menos_indiscriminada": {
+        "inferior": 60920.587831499986,
+        "superior": 98244.75685268748,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      },
+      "selectiva_menos_indiscriminada_roi": {
+        "inferior": 2.0764444619432405,
+        "superior": 2.734710670807337,
+        "replicas_validas": 1000,
+        "incluye_cero": false
+      }
+    }
+  },
+  "sensibilidad": {
+    "escenarios": [
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 0.5,
+        "politica": "selectiva",
+        "inversion": 20150.0,
+        "beneficio_esperado": 34459.174464308475,
+        "beneficio_retrospectivo": 36273.165331250006,
+        "roi_retrospectivo": 1.800157088399504,
+        "roi_esperado": 1.7101327277572445
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 0.5,
+        "politica": "retener_todos",
+        "inversion": 16950.0,
+        "beneficio_esperado": 15646.791398142712,
+        "beneficio_retrospectivo": 16437.429753750002,
+        "roi_retrospectivo": 0.9697598674778762,
+        "roi_esperado": 0.9231145367635818
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 0.5,
+        "politica": "indiscriminada",
+        "inversion": 207350.0,
+        "beneficio_esperado": -92105.33146420881,
+        "beneficio_retrospectivo": -93108.77329874999,
+        "roi_retrospectivo": -0.4490415881299734,
+        "roi_esperado": -0.4442022255327167
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 0.75,
+        "politica": "selectiva",
+        "inversion": 30350.0,
+        "beneficio_esperado": 64026.811340603555,
+        "beneficio_retrospectivo": 67850.9770525,
+        "roi_retrospectivo": 2.2356170363261945,
+        "roi_esperado": 2.1096148711895735
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 0.75,
+        "politica": "retener_todos",
+        "inversion": 16950.0,
+        "beneficio_esperado": 31945.187097214068,
+        "beneficio_retrospectivo": 33131.144630625,
+        "roi_retrospectivo": 1.9546398012168142,
+        "roi_esperado": 1.8846718051453728
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 0.75,
+        "politica": "indiscriminada",
+        "inversion": 207350.0,
+        "beneficio_esperado": -34482.99719631321,
+        "beneficio_retrospectivo": -35988.15994812497,
+        "roi_retrospectivo": -0.1735623821949601,
+        "roi_esperado": -0.16630333829907507
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 1.0,
+        "politica": "selectiva",
+        "inversion": 40450.0,
+        "beneficio_esperado": 96866.51441762404,
+        "beneficio_retrospectivo": 101211.3552475,
+        "roi_retrospectivo": 2.5021348639678616,
+        "roi_esperado": 2.3947222352935484
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 1.0,
+        "politica": "retener_todos",
+        "inversion": 16950.0,
+        "beneficio_esperado": 48243.582796285424,
+        "beneficio_retrospectivo": 49824.859507500005,
+        "roi_retrospectivo": 2.9395197349557525,
+        "roi_esperado": 2.8462290735271636
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 1.0,
+        "politica": "indiscriminada",
+        "inversion": 207350.0,
+        "beneficio_esperado": 23139.337071582377,
+        "beneficio_retrospectivo": 21132.453402500025,
+        "roi_retrospectivo": 0.10191682374005318,
+        "roi_esperado": 0.11159554893456657
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 1.25,
+        "politica": "selectiva",
+        "inversion": 46100.0,
+        "beneficio_esperado": 131978.92319621984,
+        "beneficio_retrospectivo": 137458.2958125,
+        "roi_retrospectivo": 2.9817417746746204,
+        "roi_esperado": 2.862883366512361
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 1.25,
+        "politica": "retener_todos",
+        "inversion": 16950.0,
+        "beneficio_esperado": 64541.97849535677,
+        "beneficio_retrospectivo": 66518.57438437501,
+        "roi_retrospectivo": 3.924399668694691,
+        "roi_esperado": 3.807786341908954
+      },
+      {
+        "factor_costo": 1.0,
+        "factor_efectividad": 1.25,
+        "politica": "indiscriminada",
+        "inversion": 207350.0,
+        "beneficio_esperado": 80761.67133947797,
+        "beneficio_retrospectivo": 78253.06675312502,
+        "roi_retrospectivo": 0.3773960296750664,
+        "roi_esperado": 0.38949443616820817
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 0.5,
+        "politica": "selectiva",
+        "inversion": 19050.0,
+        "beneficio_esperado": 26358.730526094063,
+        "beneficio_retrospectivo": 28310.427506250002,
+        "roi_retrospectivo": 1.4861116801181102,
+        "roi_esperado": 1.3836603950705544
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 0.5,
+        "politica": "retener_todos",
+        "inversion": 25425.0,
+        "beneficio_esperado": 7171.791398142714,
+        "beneficio_retrospectivo": 7962.429753750004,
+        "roi_retrospectivo": 0.3131732449852509,
+        "roi_esperado": 0.28207635784238794
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 0.5,
+        "politica": "indiscriminada",
+        "inversion": 311025.0,
+        "beneficio_esperado": -195780.3314642088,
+        "beneficio_retrospectivo": -196783.77329875,
+        "roi_retrospectivo": -0.6326943920866489,
+        "roi_esperado": -0.6294681503551445
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 0.75,
+        "politica": "selectiva",
+        "inversion": 30225.0,
+        "beneficio_esperado": 51688.76169646272,
+        "beneficio_retrospectivo": 54409.74799687501,
+        "roi_retrospectivo": 1.8001570883995042,
+        "roi_esperado": 1.7101327277572447
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 0.75,
+        "politica": "retener_todos",
+        "inversion": 25425.0,
+        "beneficio_esperado": 23470.187097214068,
+        "beneficio_retrospectivo": 24656.144630625007,
+        "roi_retrospectivo": 0.9697598674778763,
+        "roi_esperado": 0.9231145367635818
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 0.75,
+        "politica": "indiscriminada",
+        "inversion": 311025.0,
+        "beneficio_esperado": -138157.99719631323,
+        "beneficio_retrospectivo": -139663.15994812496,
+        "roi_retrospectivo": -0.44904158812997336,
+        "roi_esperado": -0.44420222553271677
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 1.0,
+        "politica": "selectiva",
+        "inversion": 39750.0,
+        "beneficio_esperado": 80668.84273698524,
+        "beneficio_retrospectivo": 83073.61640500001,
+        "roi_retrospectivo": 2.0899022994968557,
+        "roi_esperado": 2.0294048487291887
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 1.0,
+        "politica": "retener_todos",
+        "inversion": 25425.0,
+        "beneficio_esperado": 39768.582796285424,
+        "beneficio_retrospectivo": 41349.859507500005,
+        "roi_retrospectivo": 1.6263464899705016,
+        "roi_esperado": 1.5641527156847757
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 1.0,
+        "politica": "indiscriminada",
+        "inversion": 311025.0,
+        "beneficio_esperado": -80535.66292841763,
+        "beneficio_retrospectivo": -82542.54659749997,
+        "roi_retrospectivo": -0.26538878417329786,
+        "roi_esperado": -0.258936300710289
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 1.25,
+        "politica": "selectiva",
+        "inversion": 50025.0,
+        "beneficio_esperado": 111940.78737989432,
+        "beneficio_retrospectivo": 117714.57458750001,
+        "roi_retrospectivo": 2.353114934282859,
+        "roi_esperado": 2.2376968991483124
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 1.25,
+        "politica": "retener_todos",
+        "inversion": 25425.0,
+        "beneficio_esperado": 56066.97849535678,
+        "beneficio_retrospectivo": 58043.57438437501,
+        "roi_retrospectivo": 2.282933112463127,
+        "roi_esperado": 2.2051908946059697
+      },
+      {
+        "factor_costo": 1.5,
+        "factor_efectividad": 1.25,
+        "politica": "indiscriminada",
+        "inversion": 311025.0,
+        "beneficio_esperado": -22913.328660522046,
+        "beneficio_retrospectivo": -25421.93324687497,
+        "roi_retrospectivo": -0.08173598021662236,
+        "roi_esperado": -0.07367037588786125
+      }
+    ],
+    "umbrales": [
+      {
+        "factor_costo": 1.0,
+        "factores_sin_ventaja": [],
+        "nota": "Solo rejilla evaluada; no se infiere un umbral fuera de ella."
+      },
+      {
+        "factor_costo": 1.5,
+        "factores_sin_ventaja": [],
+        "nota": "Solo rejilla evaluada; no se infiere un umbral fuera de ella."
+      }
+    ]
+  }
+}
